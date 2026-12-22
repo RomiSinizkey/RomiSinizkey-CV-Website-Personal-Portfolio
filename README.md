@@ -62,6 +62,7 @@ src/
   sections/              Content blocks, shown on the home page AND on their own route
     AboutSection.tsx, ProjectsSection.tsx, EducationSection.tsx,
     ExperienceSection.tsx, SkillsSection.tsx, LanguagesSection.tsx
+    TimelineSection.tsx  Shared layout of Education and Experience
 
   layout/                The frame around every page
     RootLayout.tsx       Background, cursor, navbar, assistant, page outlet
@@ -71,10 +72,9 @@ src/
     hero/                Home hero: name logo, title, quick links
     assistant/           "Ask AI" widget and its keyword intents
     effects/             Intro loader, cursor, scroll background/progress, overlay
-    ui/                  Small reusable primitives (Card, Grid, Button, Badge...)
 
   hooks/                 useActiveSection, useDismissableMenu
-  lib/                   Helpers: cn() class merger, motion presets, scrollToSection()
+  lib/                   Helpers: cn() class merger, scrollToSection()
   styles/
     global.css           Tailwind setup, theme colors, base styles, background texture
     sections.css         Shared section styles (glass cards, pills, titles)

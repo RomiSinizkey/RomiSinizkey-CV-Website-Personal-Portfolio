@@ -28,6 +28,8 @@ export type Profile = {
   headline: string;
   location?: string;
   summary: string;
+  /** Shown with the quick facts in the About section. */
+  availability: string;
   socials: Social[];
   education: EducationItem[];
   experience: ExperienceItem[];
@@ -46,6 +48,7 @@ export const profile: Profile = {
   location: "Israel, Tzur Hadassah",
   summary:
     "3rd-year Computer Science student with strong foundations in algorithms, data structures, operating systems, and web development. I work hands-on with Python, JavaScript, C, C++, and SQL, and I've built features on a live production platform at a startup — full-stack, from customer order search to data management and system integration. Looking for an internship or entry-level role where I can keep growing as a backend, full-stack, or frontend engineer.",
+  availability: "Open to internship / entry-level roles",
   socials: [
     { label: "GitHub", href: "https://github.com/RomiSinizkey" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/romi-sinizkey-30a7b7322/" }

@@ -24,7 +24,7 @@ function IdBadge({ name, role }: { name: string; role: string }) {
   );
 }
 
-function CanvaBackground() {
+function PortraitBackground() {
   return (
     <div
       className="fixed inset-0 z-0 w-full h-full overflow-hidden pointer-events-none"
@@ -51,10 +51,8 @@ function QuickFacts() {
     profile.location ? { icon: <MapPin size={15} />, label: profile.location } : null,
     currentEducation ? { icon: <GraduationCap size={15} />, label: currentEducation.degree } : null,
     pastRole ? { icon: <History size={15} />, label: `Former: ${pastRole.title} @ ${pastRole.company} (temporary)` } : null,
-    { icon: <Rocket size={15} />, label: "Open to internship / entry-level roles" },
+    { icon: <Rocket size={15} />, label: profile.availability },
   ].filter((fact): fact is NonNullable<typeof fact> => fact !== null);
-
-  if (facts.length === 0) return null;
 
   return (
     <div className="mt-6 flex flex-wrap gap-3">
@@ -71,19 +69,10 @@ function QuickFacts() {
   );
 }
 
-function HeaderSection({
-  firstName,
-  story,
-  showHomeLink = true,
-  headingLevel = "h1",
-}: {
-  firstName: string;
-  story: string;
-  showHomeLink?: boolean;
-  headingLevel?: "h1" | "h2";
-}) {
+function AboutCard({ embedded }: { embedded: boolean }) {
   // h1 on the standalone /about page; h2 when embedded on the home page (the hero name is the h1 there).
-  const Heading = headingLevel;
+  const Heading = embedded ? "h2" : "h1";
+  const firstName = profile.fullName.split(" ")[0];
 
   return (
     <motion.div
@@ -104,12 +93,12 @@ function HeaderSection({
             {profile.headline}
           </p>
 
-          <p className="mt-5 text-lg text-white/70 max-w-none leading-loose">{story}</p>
+          <p className="mt-5 text-lg text-white/70 max-w-none leading-loose">{profile.summary}</p>
 
           <QuickFacts />
 
           <div className="mt-8 flex flex-wrap gap-4">
-            {showHomeLink && (
+            {!embedded && (
               <Link
                 to="/"
                 className="group relative px-7 py-3 rounded-2xl bg-white/10 text-white font-bold shadow-lg hover:bg-white/16 transition-all backdrop-blur overflow-hidden border border-white/10"
@@ -127,21 +116,16 @@ function HeaderSection({
 }
 
 export function AboutSection({ embedded = false }: { embedded?: boolean }) {
-  const firstName = profile.fullName?.split(" ")?.[0] ?? "Romi";
-  const story =
-    profile.summary ??
-    "Computer Science student obsessed with clean architecture, performance, and shipping products that matter.";
-
   return (
     <div className={`relative min-h-screen overflow-hidden w-full ${embedded ? "rounded-[28px]" : ""}`}>
       {embedded ? (
         <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_15%_15%,rgba(125,211,252,0.20),transparent_40%),radial-gradient(circle_at_85%_25%,rgba(217,70,239,0.18),transparent_45%),linear-gradient(160deg,rgba(30,41,59,0.94)_0%,rgba(15,23,42,0.92)_45%,rgba(12,74,110,0.90)_100%)]" />
       ) : (
-        <CanvaBackground />
+        <PortraitBackground />
       )}
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 py-10 pointer-events-auto">
-        <HeaderSection firstName={firstName} story={story} showHomeLink={!embedded} headingLevel={embedded ? "h2" : "h1"} />
+        <AboutCard embedded={embedded} />
       </div>
     </div>
   );
