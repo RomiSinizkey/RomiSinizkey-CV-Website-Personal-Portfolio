@@ -1,0 +1,103 @@
+import { expect, test as base, type Page } from "@playwright/test";
+
+type Options = {
+  /** Skip the intro animation, as on a second visit in the same tab. */
+  skipIntro: boolean;
+};
+
+/** Playwright's test, plus: the intro is skipped by default, and any console error or warning fails the test. */
+export const test = base.extend<Options & { failOnConsoleProblems: void }>({
+  skipIntro: [true, { option: true }],
+
+  context: async ({ context, skipIntro }, run) => {
+    if (skipIntro) {
+      await context.addInitScript(() => {
+        // Not on about:blank, where browsers block sessionStorage.
+        if (location.protocol.startsWith("http")) sessionStorage.setItem("romi-portfolio-intro-seen", "1");
+      });
+    }
+    await run(context);
+  },
+
+  failOnConsoleProblems: [
+    async ({ page }, run) => {
+      const problems: string[] = [];
+      page.on("pageerror", (error) => problems.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
+      });
+      await run();
+      expect(problems, "console errors and warnings").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** Opens a route such as "#/about". Goes through about:blank, because changing only the hash does not reload. */
+export async function open(page: Page, hash: string) {
+  await page.goto("about:blank");
+  await page.goto(`./${hash}`);
+  await expect(page.locator("#main-content")).toBeAttached();
+  await scrollEnd(page);
+}
+
+/** Waits until the scroll position has not changed for 30 frames, and returns it. */
+export function scrollEnd(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let last = window.scrollY;
+        let stillFrames = 0;
+        const check = () => {
+          stillFrames = window.scrollY === last ? stillFrames + 1 : 0;
+          last = window.scrollY;
+          if (stillFrames >= 30) resolve(Math.round(last));
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      })
+  );
+}
+
+export async function jumpTo(page: Page, y: number) {
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+  return scrollEnd(page);
+}
+
+/** The section starts at the top of the screen, allowing for the fixed navbar. */
+export async function expectAtSection(page: Page, name: string) {
+  const section = page.locator(`#${name.toLowerCase()}-section`);
+  await expect(section).toBeAttached();
+  await scrollEnd(page);
+  const top = await section.evaluate((element) => element.getBoundingClientRect().top);
+  expect(top, `top of the ${name} section`).toBeGreaterThanOrEqual(-5);
+  expect(top, `top of the ${name} section`).toBeLessThanOrEqual(130);
+}
+
+export async function expectHome(page: Page) {
+  await expect(page.getByRole("heading", { level: 1, name: "Romi Sinizkey" })).toBeVisible();
+}
+
+export async function expectAbout(page: Page) {
+  await expect(page.getByRole("heading", { level: 1, name: /Get to know/ })).toBeVisible();
+}
+
+export async function askAssistant(page: Page, question: string) {
+  await page.getByRole("button", { name: "Ask AI assistant" }).click();
+  const input = page.getByPlaceholder("Ask something...");
+  await input.fill(question);
+  await input.press("Enter");
+}
+
+/** Clicks a navbar destination, opening the phone menu or the desktop "More" dropdown when needed. */
+export async function clickNavItem(page: Page, name: string, isMobile: boolean) {
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  if (isMobile) {
+    await page.getByRole("button", { name: "Navigation menu" }).click();
+  } else if (["Education", "Skills", "Languages"].includes(name)) {
+    await nav.getByRole("button", { name: /^More/ }).click();
+  }
+  await nav.getByRole("link", { name }).click();
+}

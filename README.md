@@ -33,6 +33,9 @@ npm run dev       # start the dev server (http://localhost:5173)
 | `npm run build` | Type-check (`tsc -b`) and build to `dist/` |
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Type-check only |
+| `npm test` | Run the unit tests (Vitest) |
+| `npm run test:e2e` | Build, then run the browser tests (Playwright) |
 | `npm run deploy` | Build and publish `dist/` to the `gh-pages` branch (GitHub Pages) |
 
 ## Folder structure
@@ -72,6 +75,10 @@ src/
 
   lib/                   Helpers: cn() class merger, motion presets, scrollToSection()
   styles/brand.css       Global background texture + text selection color
+
+tests/
+  unit/                  Assistant keyword matching (Vitest)
+  e2e/                   Routes, navigation, scrolling and the assistant (Playwright)
 ```
 
 **Conventions**
@@ -104,6 +111,17 @@ src/
 
 When adding a new home-page section, also add its id to the navbar `badges` list
 and to the `sectionIds` list in `HomePage.tsx`.
+
+## Tests
+
+Install the test browser once: `npx playwright install chromium`
+
+- `npm test` checks which destination the assistant picks for each phrase. When you change keywords in
+  `aiIntents.ts`, add the phrase to `tests/unit/detectIntent.test.ts`.
+- `npm run test:e2e` runs the production build in Chromium, at desktop and phone size, under the GitHub Pages
+  base path. Any browser console error or warning also fails a test. Port 4173 must be free.
+- One test: `npx playwright test -g "resume"`. This uses the existing `dist/`, so run `npm run build` first.
+- After a failure: `npx playwright show-trace <path printed in the output>`.
 
 ## Deployment
 
