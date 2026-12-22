@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 import { ChatBackground } from "./ChatBackground";
 import { useConversation } from "./useConversation";
@@ -141,7 +142,10 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 setFollowMessages(true);
                 listRef.current?.focus({ preventScroll: true }); // this button is about to disappear
-                listEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+                listEndRef.current?.scrollIntoView({
+                  behavior: prefersReducedMotion() ? "instant" : "smooth",
+                  block: "end",
+                });
               }}
               aria-label="Scroll to bottom"
             >

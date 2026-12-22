@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import "./UnderConstructionOverlay.css";
 
 const WORDS = ["UNDER", "CONSTRUCTION"];
@@ -29,10 +30,11 @@ function CubeLetter({ letter, index, animate }: { letter: string; index: number;
 }
 
 export function UnderConstructionOverlay() {
-  const [animate, setAnimate] = useState(true);
+  const reducedMotion = useReducedMotion();
+  const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    const timeout = setTimeout(() => setAnimate(false), ANIMATION_DURATION);
+    const timeout = setTimeout(() => setFinished(true), ANIMATION_DURATION);
     return () => clearTimeout(timeout);
   }, []);
 
@@ -55,7 +57,7 @@ export function UnderConstructionOverlay() {
             }}
           >
             {word.split("").map((letter, i) => (
-              <CubeLetter key={i} letter={letter} index={i} animate={animate} />
+              <CubeLetter key={i} letter={letter} index={i} animate={!finished && !reducedMotion} />
             ))}
           </div>
         ))}

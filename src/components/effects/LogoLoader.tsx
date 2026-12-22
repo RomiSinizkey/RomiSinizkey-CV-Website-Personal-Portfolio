@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import "./LogoLoader.css";
 
 // Full intro animation is ~2.8s (see --speed in LogoLoader.css); the page is revealed at 3.2s.
 const MIN_DISPLAY_MS = 3200;
-// With "reduce motion" the CSS shows a static logo; keep it only briefly.
-const REDUCED_MOTION_DISPLAY_MS = 600;
 // Failsafe: reveal the page even if the window "load" event never fires (e.g. a stalled request).
 const MAX_WAIT_MS = 6000;
 // Matches the CSS opacity transition (0.6s) of .logo-loader-overlay.
@@ -29,17 +28,13 @@ function markIntroSeen() {
   }
 }
 
-function prefersReducedMotion() {
-  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 interface Props {
   onDone?: () => void;
 }
 
 export function LogoLoader({ onDone }: Props) {
-  // Already played in this browser tab: skip it and show the page right away.
-  const [skip] = useState(hasSeenIntro);
+  // Already played in this browser tab, or the visitor prefers less motion: show the page right away.
+  const [skip] = useState(() => hasSeenIntro() || prefersReducedMotion());
   const [hiding, setHiding] = useState(false);
   const [unmounted, setUnmounted] = useState(skip);
   const onDoneRef = useRef(onDone);
@@ -56,14 +51,13 @@ export function LogoLoader({ onDone }: Props) {
 
     markIntroSeen();
     const startTime = performance.now();
-    const minDisplayMs = prefersReducedMotion() ? REDUCED_MOTION_DISPLAY_MS : MIN_DISPLAY_MS;
     const timers: number[] = [];
     let finished = false;
 
     const finish = () => {
       if (finished) return;
       finished = true;
-      const remaining = Math.max(0, minDisplayMs - (performance.now() - startTime));
+      const remaining = Math.max(0, MIN_DISPLAY_MS - (performance.now() - startTime));
 
       timers.push(
         window.setTimeout(() => {

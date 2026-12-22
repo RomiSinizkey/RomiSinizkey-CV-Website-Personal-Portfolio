@@ -1,5 +1,7 @@
+import { prefersReducedMotion } from "@/hooks/useReducedMotion";
+
 /**
- * Smooth-scrolls to a home-page section, leaving a 24px gap above it.
+ * Smooth-scrolls to a home-page section, leaving a 24px gap above it. With reduced motion it jumps there.
  *
  * On small phones the fixed navbar wraps onto two rows and can be taller than the
  * section's top padding, so the scroll stops a little earlier when needed to keep
@@ -20,5 +22,5 @@ export function scrollToSection(sectionId: string) {
     top = Math.min(top, headingTop - navbarBottom - 16);
   }
 
-  window.scrollTo({ top, behavior: "smooth" });
+  window.scrollTo({ top, behavior: prefersReducedMotion() ? "instant" : "smooth" });
 }

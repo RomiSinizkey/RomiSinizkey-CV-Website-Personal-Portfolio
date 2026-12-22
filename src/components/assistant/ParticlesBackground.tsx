@@ -3,6 +3,7 @@ import Particles, { initParticlesEngine } from "@tsparticles/react";
 import type { Container } from "@tsparticles/engine";
 import { loadSlim } from "@tsparticles/slim";
 import { motion, useAnimation } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 
 export type ParticlesProps = {
@@ -27,6 +28,7 @@ export function ParticlesBackground({
   particleDensity = 100,
 }: ParticlesProps) {
   const [init, setInit] = useState(false);
+  const animated = !useReducedMotion();
   const controls = useAnimation();
   const generatedId = useId();
 
@@ -118,7 +120,7 @@ export function ParticlesBackground({
                   max: 1,
                 },
                 animation: {
-                  enable: true,
+                  enable: animated,
                   speed,
                   sync: false,
                   startValue: "random",
@@ -133,7 +135,7 @@ export function ParticlesBackground({
               },
 
               move: {
-                enable: true,
+                enable: animated,
                 direction: "none",
                 speed: {
                   min: 0.15,

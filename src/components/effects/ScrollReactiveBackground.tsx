@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 type Color = [number, number, number];
 
@@ -129,9 +130,10 @@ function drawScanLines(ctx: CanvasRenderingContext2D, width: number, height: num
 
 /**
  * The moving background: soft colors that follow the scroll position, with particles in front.
- * Draws nothing until `ready`, while the intro hides the page.
+ * Draws nothing until `ready`, while the intro hides the page. With reduced motion it is a still picture.
  */
 export function ScrollReactiveBackground({ ready }: { ready: boolean }) {
+  const reducedMotion = useReducedMotion();
   const gradientsRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -192,18 +194,20 @@ export function ScrollReactiveBackground({ ready }: { ready: boolean }) {
       draw();
     };
 
-    onScroll();
     onResize();
-    frameId = requestAnimationFrame(animate);
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    if (!reducedMotion) {
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      frameId = requestAnimationFrame(animate);
+    }
 
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [ready]);
+  }, [ready, reducedMotion]);
 
   return (
     <div aria-hidden="true">

@@ -114,6 +114,25 @@ body::before{
   background-size: 18px 18px;
 }
 
+/* =========================
+   REDUCED MOTION: CSS animations and transitions jump to their end.
+   Animations that run in JavaScript use hooks/useReducedMotion.ts.
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html{
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
 ::selection{
   background: color-mix(in srgb, var(--accent) 30%, transparent);
   color: white;

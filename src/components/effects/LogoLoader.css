@@ -399,38 +399,3 @@
     letter-spacing: 0.28em;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ll-word-stage {
-    display: none !important;
-  }
-
-  .ll-guide {
-    display: none;
-  }
-
-  .ll-glyph-svg,
-  .ll-glyph-outline,
-  .ll-glyph-fill,
-  .ll-wordmark {
-    animation: none !important;
-    clip-path: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .ll-glyph-svg {
-    filter: drop-shadow(0 0 14px rgba(0, 212, 255, 0.4)) drop-shadow(0 0 26px rgba(138, 43, 226, 0.28)) !important;
-  }
-
-  .ll-dot {
-    animation: none !important;
-    opacity: 1 !important;
-    left: 74% !important;
-    box-shadow: 0 0 10px 3px rgba(0, 212, 255, 0.6) !important;
-  }
-
-  .ll-dot-trail {
-    display: none;
-  }
-}
