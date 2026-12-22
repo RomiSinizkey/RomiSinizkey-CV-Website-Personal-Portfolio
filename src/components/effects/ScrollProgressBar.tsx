@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./ScrollProgressBar.css";
 
 function getScrollProgress() {
   const scrollTop = window.scrollY;
@@ -42,7 +43,6 @@ export default function ScrollProgressBar() {
 
   return (
     <div className="scrollProgressRoot" aria-hidden="true">
-      <div className="scrollProgressTrack" />
       <div className="scrollProgressFill" style={{ transform: `scaleX(${progress})` }} />
     </div>
   );

@@ -50,7 +50,6 @@ design/                  Design source files (not part of the site)
 src/
   main.tsx               Entry point: mounts the app, loads global CSS
   App.tsx                Route definitions
-  index.css              Tailwind setup, theme colors, global base styles
 
   data/profile.ts        ALL personal content (bio, projects, education, skills...)
 
@@ -61,7 +60,6 @@ src/
   sections/              Content blocks, shown on the home page AND on their own route
     AboutSection.tsx, ProjectsSection.tsx, EducationSection.tsx,
     ExperienceSection.tsx, SkillsSection.tsx, LanguagesSection.tsx
-    sections.css         Shared section styles (glass cards, pills, titles)
 
   layout/                The frame around every page
     RootLayout.tsx       Background, cursor, navbar, assistant, page outlet
@@ -74,7 +72,9 @@ src/
     ui/                  Small reusable primitives (Card, Grid, Button, Badge...)
 
   lib/                   Helpers: cn() class merger, motion presets, scrollToSection()
-  styles/brand.css       Global background texture + text selection color
+  styles/
+    global.css           Tailwind setup, theme colors, base styles, background texture
+    sections.css         Shared section styles (glass cards, pills, titles)
 
 docs/reports/            Project history: audit and phase reports
 
@@ -107,7 +107,7 @@ tests/
 | Routes (URLs) | `src/App.tsx` |
 | "Ask AI" keywords, replies and targets | `src/components/assistant/aiIntents.ts` |
 | "Under construction" overlay rules | `src/layout/RootLayout.tsx` and `src/pages/HomePage.tsx` |
-| Theme colors and global styles | `src/index.css` |
+| Theme colors and global styles | `src/styles/global.css` |
 | About-page background | `public/images/portrait.jpg` |
 | Browser tab title / favicon | `index.html`, `public/favicon.svg` |
 
