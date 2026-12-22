@@ -51,7 +51,9 @@ src/
   main.tsx               Entry point: mounts the app, loads global CSS
   App.tsx                Route definitions
 
-  data/profile.ts        ALL personal content (bio, projects, education, skills...)
+  data/
+    profile.ts           ALL personal content (bio, projects, education, skills...)
+    navigation.ts        ALL sections: names, order, routes, navbar placement, overlay
 
   pages/                 One file per route
     HomePage.tsx         The scrolling home page (hero + all sections)
@@ -63,7 +65,7 @@ src/
 
   layout/                The frame around every page
     RootLayout.tsx       Background, cursor, navbar, assistant, page outlet
-    TopNavbar.tsx        Top navigation badges
+    navbar/              TopNavbar: DesktopNav, MobileNav and their shared parts
 
   components/
     hero/                Home hero: name logo, title, quick links
@@ -71,6 +73,7 @@ src/
     effects/             Intro loader, cursor, scroll background/progress, overlay
     ui/                  Small reusable primitives (Card, Grid, Button, Badge...)
 
+  hooks/                 useActiveSection, useDismissableMenu
   lib/                   Helpers: cn() class merger, motion presets, scrollToSection()
   styles/
     global.css           Tailwind setup, theme colors, base styles, background texture
@@ -85,7 +88,7 @@ tests/
 
 **Conventions**
 
-- A component's CSS file sits next to it with the same name (`TopNavbar.tsx` + `TopNavbar.css`).
+- A component's CSS file sits next to it with the same name (`DesktopNav.tsx` + `DesktopNav.css`).
 - `@/` is an alias for `src/` (e.g. `import { profile } from "@/data/profile"`).
 - Files in `public/` must be referenced with `import.meta.env.BASE_URL` as a prefix
   (e.g. `` `${import.meta.env.BASE_URL}images/portrait.jpg` ``), so links keep working
@@ -102,17 +105,16 @@ tests/
 | Logo letters ("ROMI") | `src/components/hero/NameLogo.tsx` |
 | Hero buttons (Contact / Resume / LinkedIn / GitHub) | `src/components/hero/QuickLinks.tsx` |
 | Layout or look of a section | `src/sections/<Name>Section.tsx` (+ `sections.css`) |
-| Order of sections on the home page | `src/pages/HomePage.tsx` |
-| Navbar items, icons and colors | `badges` array in `src/layout/TopNavbar.tsx` |
-| Routes (URLs) | `src/App.tsx` |
+| Order, names, routes and navbar placement of sections | `src/data/navigation.ts` |
+| Navbar icons and colors | `src/layout/navbar/` |
 | "Ask AI" keywords, replies and targets | `src/components/assistant/aiIntents.ts` |
-| "Under construction" overlay rules | `src/layout/RootLayout.tsx` and `src/pages/HomePage.tsx` |
+| Which sections are "Under construction" | `underConstruction` in `src/data/navigation.ts` |
 | Theme colors and global styles | `src/styles/global.css` |
 | About-page background | `public/images/portrait.jpg` |
 | Browser tab title / favicon | `index.html`, `public/favicon.svg` |
 
-When adding a new home-page section, also add its id to the navbar `badges` list
-and to the `sectionIds` list in `HomePage.tsx`.
+To add a section, start in `src/data/navigation.ts`; TypeScript then points to the files that still need
+its content and icon.
 
 ## Tests
 

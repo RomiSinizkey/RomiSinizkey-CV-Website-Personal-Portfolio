@@ -1,14 +1,13 @@
-
-
 import "./RootLayout.css";
 import { useLayoutEffect, useState } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import AIAssistantWidget from "@/components/assistant/AIAssistantWidget";
 import ScrollReactiveBackground from "@/components/effects/ScrollReactiveBackground";
-import TopNavbar from "./TopNavbar";
+import TopNavbar from "./navbar/TopNavbar";
 import LuminousCursor from "@/components/effects/LuminousCursor";
 import ScrollProgressBar from "@/components/effects/ScrollProgressBar";
 import UnderConstructionOverlay from "@/components/effects/UnderConstructionOverlay";
+import { isUnderConstruction, sectionForPath } from "@/data/navigation";
 
 interface Props {
   ready?: boolean;
@@ -20,8 +19,7 @@ export default function RootLayout({ ready = false }: Props) {
   // The history entry the site was loaded or refreshed on (HomePage uses it to tell a refresh from back/forward).
   const [initialKey] = useState(location.key);
   const isHome = location.pathname === "/";
-  const isHomeOrAbout = isHome || location.pathname === "/about";
-  const shouldShowOverlay = !isHomeOrAbout && import.meta.env.PROD;
+  const shouldShowOverlay = isUnderConstruction(sectionForPath(location.pathname));
 
   // Open new pages at the top. Back/forward/refresh ("POP") are left to the browser, and
   // links to a home-page section are scrolled by HomePage. "instant" overrides the global smooth scrolling.
