@@ -194,6 +194,9 @@ The order of entries is the order on the home page and in the navbar.
 `useActiveSection` (navbar highlight) and `useMostVisibleSection` in `HomePage` (overlay) look alike, but they
 switch at different scroll positions. Merging them would change when the overlay appears.
 
+The navbar highlight uses one rule only: the section nearest to a line about a third of the way down the screen. Adding a
+second source to it, such as an `IntersectionObserver`, makes the highlight jump between neighboring sections.
+
 ## 6. Component hierarchy
 
 ```
