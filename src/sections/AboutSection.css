@@ -12,8 +12,8 @@
 .idBadgeWire {
   width: 2px;
   height: 64px;
-  background: #f97316;
-  box-shadow: 0 0 8px rgba(249, 115, 22, 0.7), 0 0 16px rgba(249, 115, 22, 0.35);
+  background: var(--brand);
+  box-shadow: 0 0 8px rgb(var(--brand-rgb) / 0.7), 0 0 16px rgb(var(--brand-rgb) / 0.35);
 }
 
 .idBadgeClip {
@@ -21,9 +21,9 @@
   height: 12px;
   margin-top: -1px;
   border-radius: 999px;
-  border: 2px solid #f97316;
+  border: 2px solid var(--brand);
   background: transparent;
-  box-shadow: 0 0 8px rgba(249, 115, 22, 0.7), 0 0 16px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 0 8px rgb(var(--brand-rgb) / 0.7), 0 0 16px rgb(var(--brand-rgb) / 0.35);
 }
 
 .idBadgeCard {
@@ -54,7 +54,7 @@
   justify-content: center;
   border-radius: 999px;
   border: 3px solid #ffffff;
-  background: linear-gradient(135deg, #fb923c, #f97316);
+  background: linear-gradient(135deg, #fb923c, var(--brand));
   color: #ffffff;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
 }

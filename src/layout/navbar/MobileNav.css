@@ -44,8 +44,8 @@
 
 .mobileNavTrigger:hover,
 .mobileNav.isOpen .mobileNavTrigger {
-  border-color: rgba(249, 115, 22, 0.75);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3), 0 0 18px rgba(249, 115, 22, 0.22);
+  border-color: rgb(var(--brand-rgb) / 0.75);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3), 0 0 18px rgb(var(--brand-rgb) / 0.22);
 }
 
 /* Menu icon turns into a close icon. */
@@ -155,12 +155,12 @@
 
 /* Current section/page: orange text, icon and a slim accent bar. */
 .mobileNavLink.isActive {
-  color: #f97316;
-  background: rgba(249, 115, 22, 0.1);
+  color: var(--brand);
+  background: rgb(var(--brand-rgb) / 0.1);
 }
 
 .mobileNavLink.isActive .mobileNavLinkIcon {
-  color: #f97316;
+  color: var(--brand);
 }
 
 .mobileNavLink.isActive::after {
@@ -171,7 +171,7 @@
   bottom: 12px;
   width: 3px;
   border-radius: 999px;
-  background: #f97316;
+  background: var(--brand);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,10 @@
 ========================= */
 
 :root{
+  /* The site's orange, #f97316. See-through versions: rgb(var(--brand-rgb) / 0.5). */
+  --brand-rgb: 249 115 22;
+  --brand: rgb(var(--brand-rgb));
+
   --bg: #0b1220;
   --text: #e5e7eb;
   --accent: oklch(0.97 0 0);
@@ -69,7 +73,7 @@ body{
 
 /* Visible keyboard focus for links and buttons (mouse clicks do not trigger :focus-visible). */
 :where(a, button, summary, [role="button"]):focus-visible{
-  outline: 2px solid #f97316;
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
 }
 

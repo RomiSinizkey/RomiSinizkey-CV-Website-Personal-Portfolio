@@ -160,7 +160,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #f97316;
+  background: var(--brand);
 }
 
 .pillMenu {
@@ -232,12 +232,12 @@
 }
 
 .pillMenuLink.isActive {
-  color: #f97316;
-  background: rgba(249, 115, 22, 0.1);
+  color: var(--brand);
+  background: rgb(var(--brand-rgb) / 0.1);
 }
 
 .pillMenuLink.isActive .pillMenuIcon {
-  color: #f97316;
+  color: var(--brand);
 }
 
 .pillMenuLink.isActive::after {
@@ -248,7 +248,7 @@
   bottom: 12px;
   width: 3px;
   border-radius: 999px;
-  background: #f97316;
+  background: var(--brand);
 }
 
 /* Tablets: slightly tighter labels so the pill keeps clear space beside ROMI and ASK AI. */
