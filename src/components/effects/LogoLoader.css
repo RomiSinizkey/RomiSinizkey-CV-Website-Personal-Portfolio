@@ -3,11 +3,10 @@
 ========================= */
 
 .logo-loader-overlay {
-  /* --speed scales every intro timing (1 = original 5.65s animation). 0.5 keeps the full sequence
-     at half the length; LogoLoader.tsx reveals the page at 3.2s. */
-  --speed: 0.5;
-  --dur: calc(3.8s * var(--speed));
-  --word-dur: calc(1.85s * var(--speed));
+  /* The word fills with color (0 to 0.42s) and turns into the logo (0.35s to 0.95s). The two overlap, so one
+     flows into the other. LogoLoader.tsx reveals the page at 1s. */
+  --logo-start: 0.35s;
+  --logo-dur: 0.6s;
   --purple: #8a2be2;
   --indigo: #6a5cff;
   --cyan: #00d4ff;
@@ -24,8 +23,7 @@
     radial-gradient(circle at bottom, rgba(14, 165, 233, 0.12), transparent 32%),
     linear-gradient(180deg, #05060a 0%, #090b12 100%);
   opacity: 1;
-  transition: opacity 0.6s ease;
-  pointer-events: all;
+  transition: opacity 0.35s ease;
 }
 
 .logo-loader-overlay.ll-hidden {
@@ -50,8 +48,8 @@
   align-items: center;
   justify-content: center;
   /* fully visible (default opacity) until the delay below elapses, then fades */
-  animation: ll-word-fade-out calc(0.35s * var(--speed)) ease forwards;
-  animation-delay: calc(1.5s * var(--speed));
+  animation: ll-word-fade-out 0.2s ease-in-out forwards;
+  animation-delay: 0.38s;
 }
 
 .ll-word {
@@ -62,8 +60,8 @@
   letter-spacing: 0.22em;
   color: #fff;
   text-transform: uppercase;
-  animation: ll-word-glow-flash calc(0.35s * var(--speed)) ease forwards;
-  animation-delay: calc(1.3s * var(--speed));
+  animation: ll-word-glow-flash 0.26s ease-in-out forwards;
+  animation-delay: 0.3s;
   filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
 }
 
@@ -85,8 +83,8 @@
   -webkit-text-stroke: 1.4px rgba(255, 255, 255, 0.9);
   color: transparent;
   opacity: 0;
-  animation: ll-word-outline-in calc(0.32s * var(--speed)) ease forwards;
-  animation-delay: calc(var(--i) * 0.08s * var(--speed));
+  animation: ll-word-outline-in 0.14s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.02s);
 }
 
 .ll-word-letter::after {
@@ -95,8 +93,8 @@
   background-clip: text;
   color: transparent;
   clip-path: inset(100% 0 0 0);
-  animation: ll-word-fill-rise calc(0.38s * var(--speed)) cubic-bezier(0.65, 0, 0.35, 1) forwards;
-  animation-delay: calc((var(--i) * 0.08s + 0.1s) * var(--speed));
+  animation: ll-word-fill-rise 0.22s cubic-bezier(0.45, 0, 0.35, 1) forwards;
+  animation-delay: calc(var(--i) * 0.02s + 0.04s);
 }
 
 .ll-mark {
@@ -124,19 +122,19 @@
 .ll-guide circle {
   stroke-dasharray: 6 6;
   transform-origin: center;
-  animation: ll-guide-spin var(--dur) linear forwards, ll-guide-fade var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-guide-spin var(--logo-dur) linear forwards, ll-guide-fade var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-guide line {
-  animation: ll-guide-fade var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-guide-fade var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-glyph-svg {
   filter: drop-shadow(0 0 0 rgba(0, 212, 255, 0));
-  animation: ll-glyph-glow var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-glyph-glow var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-glyph-outline,
@@ -151,16 +149,16 @@
   stroke: #fff;
   stroke-width: 2.5;
   opacity: 0;
-  animation: ll-glyph-outline-in var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-glyph-outline-in var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-glyph-fill {
   fill: url(#ll-grad);
   stroke: none;
   clip-path: inset(100% 0 0 0);
-  animation: ll-glyph-fill-rise var(--dur) cubic-bezier(0.65, 0, 0.35, 1) forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-glyph-fill-rise var(--logo-dur) cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-dot {
@@ -173,8 +171,8 @@
   background: #fff;
   box-shadow: 0 0 0 rgba(0, 212, 255, 0);
   opacity: 0;
-  animation: ll-dot-travel var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-dot-travel var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-dot-trail {
@@ -189,16 +187,16 @@
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left center;
-  animation: ll-trail-grow var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-trail-grow var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-wordmark {
   text-align: center;
   opacity: 0;
   transform: translateY(10px);
-  animation: ll-wordmark-in var(--dur) ease forwards;
-  animation-delay: var(--word-dur);
+  animation: ll-wordmark-in var(--logo-dur) ease forwards;
+  animation-delay: var(--logo-start);
 }
 
 .ll-name {
@@ -223,6 +221,29 @@
   letter-spacing: 0.35em;
   color: var(--cyan);
   text-transform: uppercase;
+}
+
+/* In the style of the hero's glass buttons. */
+.ll-skip {
+  position: absolute;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 3;
+  min-height: 44px;
+  padding: 0 20px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.ll-skip:hover {
+  border-color: var(--brand);
 }
 
 @keyframes ll-word-outline-in {
@@ -279,26 +300,21 @@
   0% {
     opacity: 0;
   }
-  10% {
+  20%,
+  50% {
     opacity: 1;
   }
-  28% {
-    opacity: 1;
-  }
-  40% {
-    opacity: 0;
-  }
+  80%,
   100% {
     opacity: 0;
   }
 }
 
 @keyframes ll-glyph-outline-in {
-  0%,
-  8% {
+  0% {
     opacity: 0;
   }
-  26%,
+  25%,
   100% {
     opacity: 1;
   }
@@ -306,10 +322,10 @@
 
 @keyframes ll-glyph-fill-rise {
   0%,
-  34% {
+  10% {
     clip-path: inset(100% 0 0 0);
   }
-  82%,
+  75%,
   100% {
     clip-path: inset(0 0 0 0);
   }
@@ -317,10 +333,10 @@
 
 @keyframes ll-glyph-glow {
   0%,
-  78% {
+  50% {
     filter: drop-shadow(0 0 0 rgba(0, 212, 255, 0));
   }
-  92% {
+  80% {
     filter: drop-shadow(0 0 18px rgba(0, 212, 255, 0.55)) drop-shadow(0 0 32px rgba(138, 43, 226, 0.35));
   }
   100% {
@@ -330,21 +346,21 @@
 
 @keyframes ll-dot-travel {
   0%,
-  84% {
+  50% {
     left: 26%;
     opacity: 0;
     box-shadow: 0 0 0 rgba(0, 212, 255, 0);
   }
-  88% {
+  58% {
     opacity: 1;
     box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.6);
   }
-  95% {
+  84% {
     left: 70%;
     opacity: 1;
     box-shadow: 0 0 8px 3px rgba(0, 212, 255, 0.8);
   }
-  98% {
+  92% {
     left: 74%;
     opacity: 1;
     box-shadow: 0 0 16px 6px rgba(0, 212, 255, 1);
@@ -358,15 +374,15 @@
 
 @keyframes ll-trail-grow {
   0%,
-  86% {
+  54% {
     opacity: 0;
     transform: scaleX(0);
   }
-  95% {
+  84% {
     opacity: 0.9;
     transform: scaleX(0.92);
   }
-  98% {
+  92% {
     opacity: 0.9;
     transform: scaleX(1);
   }
@@ -378,10 +394,11 @@
 
 @keyframes ll-wordmark-in {
   0%,
-  92% {
+  35% {
     opacity: 0;
     transform: translateY(10px);
   }
+  85%,
   100% {
     opacity: 1;
     transform: translateY(0);

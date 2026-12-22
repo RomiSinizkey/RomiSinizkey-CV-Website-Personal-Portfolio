@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
+import { cn } from "@/lib/cn";
 import "./LogoLoader.css";
 
-// Full intro animation is ~2.8s (see --speed in LogoLoader.css); the page is revealed at 3.2s.
-const MIN_DISPLAY_MS = 3200;
-// Failsafe: reveal the page even if the window "load" event never fires (e.g. a stalled request).
-const MAX_WAIT_MS = 6000;
-// Matches the CSS opacity transition (0.6s) of .logo-loader-overlay.
-const FADE_OUT_MS = 650;
+// The animation in LogoLoader.css takes about 0.95 s; then the page is revealed.
+const INTRO_MS = 1000;
+// Matches the CSS opacity transition of .logo-loader-overlay.
+const FADE_OUT_MS = 350;
 const INTRO_WORD = "PORTFOLIO";
 const SEEN_KEY = "romi-portfolio-intro-seen";
 
@@ -29,67 +28,51 @@ function markIntroSeen() {
 }
 
 interface Props {
-  onDone?: () => void;
+  /** Called once, when the page should be shown. */
+  onDone: () => void;
 }
 
+/**
+ * The logo intro, once per browser tab. A button, a click or tap anywhere, Escape, Enter or Space ends it at once.
+ * Only a timer decides when it ends, never the animation or a download, so the page always appears.
+ */
 export function LogoLoader({ onDone }: Props) {
   // Already played in this browser tab, or the visitor prefers less motion: show the page right away.
-  const [skip] = useState(() => hasSeenIntro() || prefersReducedMotion());
-  const [hiding, setHiding] = useState(false);
-  const [unmounted, setUnmounted] = useState(skip);
-  const onDoneRef = useRef(onDone);
+  const [phase, setPhase] = useState<"playing" | "fading" | "gone">(() =>
+    hasSeenIntro() || prefersReducedMotion() ? "gone" : "playing"
+  );
 
   useEffect(() => {
-    onDoneRef.current = onDone;
-  }, [onDone]);
-
-  useEffect(() => {
-    if (skip) {
-      onDoneRef.current?.();
-      return;
+    if (phase !== "playing") {
+      // The page appears now, under the fading intro.
+      onDone();
+      if (phase === "gone") return;
+      const timer = window.setTimeout(() => setPhase("gone"), FADE_OUT_MS);
+      return () => window.clearTimeout(timer);
     }
 
     markIntroSeen();
-    const startTime = performance.now();
-    const timers: number[] = [];
-    let finished = false;
-
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      const remaining = Math.max(0, MIN_DISPLAY_MS - (performance.now() - startTime));
-
-      timers.push(
-        window.setTimeout(() => {
-          // reveal the page immediately so it crossfades in under the
-          // overlay instead of popping in once the fade-out finishes
-          onDoneRef.current?.();
-          setHiding(true);
-          // remove from DOM after the CSS fade-out transition
-          timers.push(window.setTimeout(() => setUnmounted(true), FADE_OUT_MS));
-        }, remaining)
-      );
-    };
-
-    if (document.readyState === "complete") {
+    const finish = () => setPhase("fading");
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!["Escape", "Enter", " "].includes(event.key)) return;
+      event.preventDefault();
       finish();
-    } else {
-      window.addEventListener("load", finish, { once: true });
-    }
-    timers.push(window.setTimeout(finish, MAX_WAIT_MS));
-
-    return () => {
-      window.removeEventListener("load", finish);
-      timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [skip]);
 
-  if (unmounted) return null;
+    const timer = window.setTimeout(finish, INTRO_MS);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [phase, onDone]);
+
+  if (phase === "gone") return null;
 
   return (
-    <div className={`logo-loader-overlay${hiding ? " ll-hidden" : ""}`}>
-      <div className="ll-stage">
-        <div className="ll-word-stage" aria-hidden="true">
+    <div className={cn("logo-loader-overlay", phase === "fading" && "ll-hidden")} onClick={() => setPhase("fading")}>
+      <div className="ll-stage" aria-hidden="true">
+        <div className="ll-word-stage">
           <span className="ll-word">
             {INTRO_WORD.split("").map((letter, i) => (
               <span
@@ -104,15 +87,15 @@ export function LogoLoader({ onDone }: Props) {
           </span>
         </div>
 
-        <div className="ll-mark" role="img" aria-label="Romi Sinizkey logo animating in">
-          <svg className="ll-guide" viewBox="0 0 200 200" aria-hidden="true">
+        <div className="ll-mark">
+          <svg className="ll-guide" viewBox="0 0 200 200">
             <circle cx="100" cy="100" r="72" />
             <line x1="100" y1="10" x2="100" y2="190" />
             <line x1="10" y1="100" x2="190" y2="100" />
             <line x1="34" y1="34" x2="166" y2="166" />
           </svg>
 
-          <svg className="ll-glyph-svg" viewBox="0 0 200 200" aria-hidden="true">
+          <svg className="ll-glyph-svg" viewBox="0 0 200 200">
             <defs>
               <linearGradient id="ll-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#8A2BE2" />
@@ -151,6 +134,11 @@ export function LogoLoader({ onDone }: Props) {
           <div className="ll-title">SOFTWARE DEVELOPER</div>
         </div>
       </div>
+
+      {/* A click reaches the overlay, which ends the intro. */}
+      <button type="button" className="ll-skip">
+        Skip intro
+      </button>
     </div>
   );
 }

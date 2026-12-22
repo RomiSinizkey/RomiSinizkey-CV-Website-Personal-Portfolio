@@ -45,7 +45,8 @@ export function RootLayout({ ready = false }: Props) {
         {/* Rendered inside .content-wrapper so it shares a stacking context with the navbar and
             ASK AI launcher, which sit above it (overlay z-index 99998 < navbar 99999). */}
         {shouldShowOverlay && <UnderConstructionOverlay />}
-        <LuminousCursor />
+        {/* It hides the normal mouse pointer, which the intro's Skip button needs. */}
+        {ready && <LuminousCursor />}
         <ScrollProgressBar />
         <TopNavbar />
         <AIAssistantWidget ready={ready} />

@@ -55,7 +55,7 @@ test.describe("with the intro animation", () => {
   test.use({ skipIntro: false });
 
   test("a section link opens that section once the intro ends", async ({ page }) => {
-    await open(page, "#skills-section");
+    await page.goto("./#skills-section", { waitUntil: "commit" }); // open() would wait until the intro is over
     await expect(page.locator(".logo-loader-overlay")).toBeVisible();
     await expect(page.locator(".logo-loader-overlay")).toBeHidden({ timeout: 10_000 });
     await expectAtSection(page, "Skills");
