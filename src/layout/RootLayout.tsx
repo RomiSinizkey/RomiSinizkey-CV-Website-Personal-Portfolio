@@ -1,19 +1,19 @@
-import "./RootLayout.css";
 import { useLayoutEffect, useState } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
-import AIAssistantWidget from "@/components/assistant/AIAssistantWidget";
-import ScrollReactiveBackground from "@/components/effects/ScrollReactiveBackground";
-import TopNavbar from "./navbar/TopNavbar";
-import LuminousCursor from "@/components/effects/LuminousCursor";
-import ScrollProgressBar from "@/components/effects/ScrollProgressBar";
-import UnderConstructionOverlay from "@/components/effects/UnderConstructionOverlay";
+import { AIAssistantWidget } from "@/components/assistant/AIAssistantWidget";
+import { LuminousCursor } from "@/components/effects/LuminousCursor";
+import { ScrollProgressBar } from "@/components/effects/ScrollProgressBar";
+import { ScrollReactiveBackground } from "@/components/effects/ScrollReactiveBackground";
+import { UnderConstructionOverlay } from "@/components/effects/UnderConstructionOverlay";
 import { isUnderConstruction, sectionForPath } from "@/data/navigation";
+import { TopNavbar } from "./navbar/TopNavbar";
+import "./RootLayout.css";
 
 interface Props {
   ready?: boolean;
 }
 
-export default function RootLayout({ ready = false }: Props) {
+export function RootLayout({ ready = false }: Props) {
   const location = useLocation();
   const navigationType = useNavigationType();
   // The history entry the site was loaded or refreshed on (HomePage uses it to tell a refresh from back/forward).

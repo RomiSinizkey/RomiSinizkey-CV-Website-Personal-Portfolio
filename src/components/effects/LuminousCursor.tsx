@@ -19,7 +19,7 @@ function getTargetElement(target: EventTarget | null) {
   return null;
 }
 
-export default function LuminousCursor() {
+export function LuminousCursor() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const animationRef = useRef<number | null>(null);

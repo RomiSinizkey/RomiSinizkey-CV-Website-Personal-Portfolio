@@ -2,7 +2,7 @@ import "./NameLogo.css";
 
 const NAME_LOGO_LETTERS = Array.from("ROMI");
 
-export default function NameLogo() {
+export function NameLogo() {
   return (
     <div className="name-logo-shell" aria-hidden="true">
       <span className="name-logo-frame">

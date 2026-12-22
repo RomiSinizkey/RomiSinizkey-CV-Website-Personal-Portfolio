@@ -37,7 +37,7 @@ interface Props {
   onDone?: () => void;
 }
 
-export default function LogoLoader({ onDone }: Props) {
+export function LogoLoader({ onDone }: Props) {
   // Already played in this browser tab: skip it and show the page right away.
   const [skip] = useState(hasSeenIntro);
   const [hiding, setHiding] = useState(false);

@@ -28,7 +28,7 @@ function CubeLetter({ letter, index, animate }: { letter: string; index: number;
   );
 }
 
-export default function UnderConstructionOverlay() {
+export function UnderConstructionOverlay() {
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {

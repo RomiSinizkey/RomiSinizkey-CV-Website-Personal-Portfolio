@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import ChatWindow from "./ChatWindow";
-import LauncherButton from "./LauncherButton";
+import { ChatWindow } from "./ChatWindow";
+import { LauncherButton } from "./LauncherButton";
 
 /** The "ASK AI" button and the chat it opens. Hidden until the intro has finished (`ready`). */
-export default function AIAssistantWidget({ ready }: { ready: boolean }) {
+export function AIAssistantWidget({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   const [chatKey, setChatKey] = useState(0);
 

@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigationType, useOutletContext } from "react-router-dom";
-import UnderConstructionOverlay from "@/components/effects/UnderConstructionOverlay";
-import HeroTitle from "@/components/hero/HeroTitle";
-import NameLogo from "@/components/hero/NameLogo";
-import QuickLinks from "@/components/hero/QuickLinks";
+import { UnderConstructionOverlay } from "@/components/effects/UnderConstructionOverlay";
+import { HeroTitle } from "@/components/hero/HeroTitle";
+import { NameLogo } from "@/components/hero/NameLogo";
+import { QuickLinks } from "@/components/hero/QuickLinks";
 import { isUnderConstruction, SECTION_NAMES, sectionId, type SectionName } from "@/data/navigation";
 import { scrollToSection } from "@/lib/scrollToSection";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 import { AboutSection } from "@/sections/AboutSection";
 import { EducationSection } from "@/sections/EducationSection";
 import { ExperienceSection } from "@/sections/ExperienceSection";
@@ -79,7 +79,7 @@ function useScrollToLinkedSection() {
   }, [location.state, navigationType, isInitialEntry]);
 }
 
-export default function HomePage() {
+export function HomePage() {
   const mostVisibleSection = useMostVisibleSection();
   useScrollToLinkedSection();
 

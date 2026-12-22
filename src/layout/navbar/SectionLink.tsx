@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { sectionId, type SectionName } from "@/data/navigation";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 interface SectionLinkProps {
   section: SectionName;
@@ -12,7 +12,7 @@ interface SectionLinkProps {
 }
 
 /** A navbar link. The href is a real address, so it can be copied or opened in a new tab. */
-export default function SectionLink({ section, isActive, className, onSelect, children }: SectionLinkProps) {
+export function SectionLink({ section, isActive, className, onSelect, children }: SectionLinkProps) {
   const { pathname } = useLocation();
 
   const onClick = (event: MouseEvent) => {

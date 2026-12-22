@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 import { ChatBackground } from "./ChatBackground";
 import { useConversation } from "./useConversation";
 import { useIntentAction } from "./useIntentAction";
 import "./ChatWindow.css";
 
-export default function ChatWindow({ onClose }: { onClose: () => void }) {
+export function ChatWindow({ onClose }: { onClose: () => void }) {
   // Moving within the site closes the chat, so the destination is visible.
   // External links open in a new tab, so the chat stays open for those.
   const runIntentAction = useIntentAction(onClose);

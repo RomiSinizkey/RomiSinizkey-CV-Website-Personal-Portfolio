@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { PAGE_NAMES, pagePath, type PageName } from "@/data/navigation";
-import RootLayout from "./layout/RootLayout";
-import LogoLoader from "./components/effects/LogoLoader";
+import { RootLayout } from "@/layout/RootLayout";
+import { LogoLoader } from "@/components/effects/LogoLoader";
 
-import HomePage from "./pages/HomePage";
-import AboutPage from "./pages/AboutPage";
-import EducationPage from "./pages/EducationPage";
-import ExperiencePage from "./pages/ExperiencePage";
-import ProjectsPage from "./pages/ProjectsPage";
+import { HomePage } from "@/pages/HomePage";
+import { AboutPage } from "@/pages/AboutPage";
+import { EducationPage } from "@/pages/EducationPage";
+import { ExperiencePage } from "@/pages/ExperiencePage";
+import { ProjectsPage } from "@/pages/ProjectsPage";
 
 const PAGES: Record<PageName, ReactNode> = {
   home: <HomePage />,
@@ -27,7 +27,7 @@ function RedirectToHome() {
   return <Navigate to="/" replace state={{ scrollTo: pathname.slice(1) }} />;
 }
 
-export default function App() {
+export function App() {
   const [ready, setReady] = useState(false);
 
   return (

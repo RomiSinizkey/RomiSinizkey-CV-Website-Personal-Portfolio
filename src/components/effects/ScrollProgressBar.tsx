@@ -12,7 +12,7 @@ function getScrollProgress() {
   return Math.min(1, Math.max(0, scrollTop / scrollHeight));
 }
 
-export default function ScrollProgressBar() {
+export function ScrollProgressBar() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {

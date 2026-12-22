@@ -2,9 +2,9 @@ import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { SECTION_NAMES, SECTIONS, sectionId, type SectionName } from "@/data/navigation";
 import { useDismissableMenu } from "@/hooks/useDismissableMenu";
-import { cn } from "@/lib/utils";
-import NavIcon from "./NavIcon";
-import SectionLink from "./SectionLink";
+import { cn } from "@/lib/cn";
+import { NavIcon } from "./NavIcon";
+import { SectionLink } from "./SectionLink";
 import "./DesktopNav.css";
 
 const mainSections = SECTION_NAMES.filter((name) => !SECTIONS[name].inMoreMenu);
@@ -16,7 +16,7 @@ interface DesktopNavProps {
 }
 
 /** Desktop and tablet (>= 641px): a floating glass bar with a "More" dropdown. */
-export default function DesktopNav({ activeSection, onSelect }: DesktopNavProps) {
+export function DesktopNav({ activeSection, onSelect }: DesktopNavProps) {
   const { isOpen, open, close, toggle, triggerRef, panelRef, panelId, onPanelBlur } =
     useDismissableMenu<HTMLDivElement>("not all and (max-width: 640px)");
 

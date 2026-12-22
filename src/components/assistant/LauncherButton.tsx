@@ -5,7 +5,7 @@ const LETTERS = Array.from("ASK AI");
 const LETTER_INDEXES = LETTERS.flatMap((letter, index) => (letter === " " ? [] : [index]));
 
 /** The floating "ASK AI" button. One letter at a time fills with orange; hovering fills all of them. */
-export default function LauncherButton({ onOpen }: { onOpen: () => void }) {
+export function LauncherButton({ onOpen }: { onOpen: () => void }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
 

@@ -1,5 +1,5 @@
 import { ExperienceSection } from "@/sections/ExperienceSection";
 
-export default function ExperiencePage() {
+export function ExperiencePage() {
   return <ExperienceSection />;
 }

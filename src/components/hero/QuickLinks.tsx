@@ -10,7 +10,7 @@ type QuickLink = {
   primary?: boolean;
 };
 
-export default function QuickLinks() {
+export function QuickLinks() {
   const github = socialLink("GitHub");
   const linkedin = socialLink("LinkedIn");
 

@@ -1,9 +1,9 @@
 import { Menu, X } from "lucide-react";
 import { SECTION_NAMES, SECTIONS, type SectionName } from "@/data/navigation";
 import { useDismissableMenu } from "@/hooks/useDismissableMenu";
-import { cn } from "@/lib/utils";
-import NavIcon from "./NavIcon";
-import SectionLink from "./SectionLink";
+import { cn } from "@/lib/cn";
+import { NavIcon } from "./NavIcon";
+import { SectionLink } from "./SectionLink";
 import "./MobileNav.css";
 
 interface MobileNavProps {
@@ -12,7 +12,7 @@ interface MobileNavProps {
 }
 
 /** Phones (<= 640px): a round menu button that opens a dropdown with every destination. */
-export default function MobileNav({ activeSection, onSelect }: MobileNavProps) {
+export function MobileNav({ activeSection, onSelect }: MobileNavProps) {
   const { isOpen, close, toggle, triggerRef, panelRef, panelId, onPanelBlur } =
     useDismissableMenu<HTMLElement>("(max-width: 640px)");
 

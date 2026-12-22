@@ -11,7 +11,7 @@ const ICON_PATHS: Record<SectionName, string> = {
   languages: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-7-9h14M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18",
 };
 
-export default function NavIcon({ section }: { section: SectionName }) {
+export function NavIcon({ section }: { section: SectionName }) {
   const style = section === "home" ? { fill: "currentColor" } : { fill: "none", stroke: "currentColor", strokeWidth: 2 };
 
   return (
