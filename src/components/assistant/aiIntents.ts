@@ -1,3 +1,5 @@
+import { profile } from "@/data/profile";
+
 export type AiIntentKey =
   | "home"
   | "projects"
@@ -6,6 +8,7 @@ export type AiIntentKey =
   | "about"
   | "skills"
   | "languages"
+  | "resume"
   | "contact"
   | "github";
 
@@ -13,7 +16,12 @@ export const AI_INTENTS: Record<
   AiIntentKey,
   {
     label: string;
+    /** Lowercase words or phrases without punctuation; see detectIntent for how they are matched. */
     keywords: string[];
+    /** Vague words, used only when no regular keyword matches. */
+    fallbackKeywords?: string[];
+    /** Match only when they are the whole message. */
+    exactKeywords?: string[];
     reply: string;
     action:
       | { type: "route"; route: string; anchorId?: string }
@@ -29,10 +37,12 @@ export const AI_INTENTS: Record<
       "main page",
       "landing page",
       "homepage",
-      "start",
-      "top",
+      "start over",
       "go to top",
+      "back to top",
+      "to the top",
     ],
+    exactKeywords: ["start", "top"],
     reply: "Taking you back to Home.",
     action: { type: "route", route: "/", anchorId: "home-section" },
   },
@@ -43,7 +53,6 @@ export const AI_INTENTS: Record<
       "project",
       "projects",
       "portfolio",
-      "work",
       "my work",
       "show projects",
       "show my projects",
@@ -53,6 +62,7 @@ export const AI_INTENTS: Record<
       "what have you built",
       "stuff you built",
     ],
+    fallbackKeywords: ["work"],
     reply: "Got it — taking you to Projects.",
     action: { type: "route", route: "/", anchorId: "projects-section" },
   },
@@ -62,10 +72,12 @@ export const AI_INTENTS: Record<
     keywords: [
       "experience",
       "work experience",
-      "jobs",
+      "job",
       "career",
       "employment",
+      "employer",
       "where did you work",
+      "where do you work",
       "work history",
       "professional experience",
       "resume experience",
@@ -97,17 +109,16 @@ export const AI_INTENTS: Record<
   about: {
     label: "About",
     keywords: [
-      "about",
       "about you",
       "who are you",
       "bio",
-      "profile",
       "summary",
       "tell me about yourself",
       "tell me about you",
       "intro",
       "introduction",
     ],
+    fallbackKeywords: ["about", "profile"],
     reply: "Opening About.",
     action: { type: "route", route: "/about" },
   },
@@ -146,6 +157,15 @@ export const AI_INTENTS: Record<
     ],
     reply: "Opening Languages.",
     action: { type: "route", route: "/", anchorId: "languages-section" },
+  },
+
+  resume: {
+    label: "Resume",
+    keywords: ["resume", "cv", "c v", "curriculum vitae"],
+    reply: profile.cv ? "Opening the resume in a new tab." : "Here’s the contact area.",
+    action: profile.cv
+      ? { type: "external", href: profile.cv }
+      : { type: "route", route: "/", anchorId: "home-section" },
   },
 
   contact: {

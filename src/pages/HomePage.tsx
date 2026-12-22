@@ -1,6 +1,6 @@
 import NameLogo from "@/components/hero/NameLogo";
 import { useEffect, useState, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType, useOutletContext } from "react-router-dom";
 import HeroTitle from "@/components/hero/HeroTitle";
 import QuickLinks from "@/components/hero/QuickLinks";
 import { LanguagesSection } from "@/sections/LanguagesSection";
@@ -14,6 +14,8 @@ import { scrollToSection } from "@/lib/scrollToSection";
 
 export default function HomePage() {
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const { isInitialEntry } = useOutletContext<{ isInitialEntry: boolean }>();
   const homeSectionRef = useRef<HTMLElement | null>(null);
   const [activeSection, setActiveSection] = useState("home-section");
 
@@ -22,11 +24,14 @@ export default function HomePage() {
     const s = state?.scrollTo as string | undefined;
 
     if (!s) return;
+    // Back/forward return to where the visitor was, not to the section first linked to. A refresh is also
+    // "POP", but still scrolls to the section.
+    if (navigationType === "POP" && !isInitialEntry) return;
 
     requestAnimationFrame(() => {
       scrollToSection(s);
     });
-  }, [location.state]);
+  }, [location.state, navigationType, isInitialEntry]);
 
   useEffect(() => {
     const sectionIds = [

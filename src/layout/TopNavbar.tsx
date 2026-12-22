@@ -13,6 +13,9 @@ interface BadgeNav {
   icon: "home" | "projects" | "about" | "education" | "experience" | "skills" | "languages";
 }
 
+// Ctrl/Cmd/Shift/Alt + click: leave it to the browser (new tab, new window, download).
+const isModifiedClick = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
+
 const cn = (...inputs: Array<string | false | null | undefined>) =>
   inputs.filter(Boolean).join(" ");
 
@@ -300,18 +303,21 @@ export default function TopNavbar() {
   };
 
   const onMainItemClick = (badge: BadgeNav) => (e: MouseEvent) => {
+    if (isModifiedClick(e)) return;
     e.preventDefault();
     closeMore();
     goToBadge(badge);
   };
 
   const onMoreItemClick = (badge: BadgeNav) => (e: MouseEvent) => {
+    if (isModifiedClick(e)) return;
     e.preventDefault();
     closeMore(true);
     goToBadge(badge);
   };
 
   const onMenuItemClick = (badge: BadgeNav) => (e: MouseEvent) => {
+    if (isModifiedClick(e)) return;
     e.preventDefault();
     closeMenu(true);
     goToBadge(badge);
