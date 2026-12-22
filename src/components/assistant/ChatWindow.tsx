@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 import { ChatBackground } from "./ChatBackground";
 import { useConversation } from "./useConversation";
@@ -22,6 +23,12 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
   const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hasContent = draft.trim().length > 0;
+
+  // Start in the input. On touch screens that would open the keyboard over the chat, so start at the messages.
+  useEffect(() => {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    (isTouch ? listRef : inputRef).current?.focus({ preventScroll: true });
+  }, []);
 
   // Grow the input with its text.
   useEffect(() => {
@@ -52,18 +59,18 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     setFollowMessages(list.scrollHeight - list.scrollTop - list.clientHeight < 12);
   };
 
-  const submit = async () => {
+  const submit = () => {
     if (!hasContent || isReplying) return;
 
     setDraft("");
     setFollowMessages(true);
-    await send(draft.trim());
-    setTimeout(() => inputRef.current?.focus(), 0); // it was disabled while replying
+    void send(draft.trim());
+    inputRef.current?.focus(); // the send button may have had it, and is now disabled
   };
 
   return (
     <div className="aiw-shell">
-      <div className="aiw-bg-fixed">
+      <div className="aiw-bg-fixed" aria-hidden="true">
         <ChatBackground />
       </div>
 
@@ -80,7 +87,15 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
 
       <div className="aiw-main">
         <div className="aiw-messages-stage">
-          <div ref={listRef} className="aiw-messages-list" onScroll={onScroll}>
+          <div
+            ref={listRef}
+            className="aiw-messages-list"
+            onScroll={onScroll}
+            // A log announces new messages to screen readers. Focusable, so the keyboard can scroll it.
+            role="log"
+            aria-label="Messages"
+            tabIndex={0}
+          >
             <AnimatePresence initial={false}>
               {messages.map(({ id, role, text }) => (
                 <motion.div
@@ -92,6 +107,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                   className={`aiw-message-row is-${role}`}
                 >
                   <div className={`aiw-message-bubble is-${role}`}>
+                    <span className="sr-only">{role === "ai" ? "Assistant:" : "You:"}</span>
                     <p className="aiw-message-text">{text}</p>
                   </div>
                 </motion.div>
@@ -105,6 +121,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.18, ease: "easeOut" }}
                   className="aiw-message-row is-ai"
+                  aria-hidden="true"
                 >
                   <div className="aiw-message-bubble is-ai is-typing">
                     <span className="aiw-typing-dot" />
@@ -124,7 +141,11 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
               className="aiw-scroll-bottom-btn"
               onClick={() => {
                 setFollowMessages(true);
-                listEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+                listRef.current?.focus({ preventScroll: true }); // this button is about to disappear
+                listEndRef.current?.scrollIntoView({
+                  behavior: prefersReducedMotion() ? "instant" : "smooth",
+                  block: "end",
+                });
               }}
               aria-label="Scroll to bottom"
             >
@@ -141,6 +162,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
               value={draft}
               rows={1}
               placeholder="Ask something..."
+              aria-label="Message"
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
@@ -149,7 +171,6 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                 }
               }}
               className="aiw-textarea"
-              disabled={isReplying}
             />
 
             <button
@@ -159,7 +180,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
               disabled={!hasContent || isReplying}
               aria-label="Send message"
             >
-              <svg height="1.2em" className="arrow" viewBox="0 0 512 512">
+              <svg height="1.2em" className="arrow" aria-hidden="true" viewBox="0 0 512 512">
                 <path d="M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z"></path>
               </svg>
             </button>

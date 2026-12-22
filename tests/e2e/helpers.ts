@@ -3,11 +3,17 @@ import { expect, test as base, type Page } from "@playwright/test";
 type Options = {
   /** Skip the intro animation, as on a second visit in the same tab. */
   skipIntro: boolean;
+  /** Fail the test on any console error or warning. Turn off only for tests that cause one on purpose. */
+  failOnConsoleProblems: boolean;
 };
 
 /** Playwright's test, plus: the intro is skipped by default, and any console error or warning fails the test. */
-export const test = base.extend<Options & { failOnConsoleProblems: void }>({
+export const test = base.extend<Options & { isPhone: boolean; checkConsole: void }>({
   skipIntro: [true, { option: true }],
+  failOnConsoleProblems: [true, { option: true }],
+
+  // The layout with the round menu button. Not Playwright's isMobile, which Firefox does not support.
+  isPhone: async ({ viewport }, run) => run(viewport !== null && viewport.width <= 640),
 
   context: async ({ context, skipIntro }, run) => {
     if (skipIntro) {
@@ -19,15 +25,15 @@ export const test = base.extend<Options & { failOnConsoleProblems: void }>({
     await run(context);
   },
 
-  failOnConsoleProblems: [
-    async ({ page }, run) => {
+  checkConsole: [
+    async ({ page, failOnConsoleProblems }, run) => {
       const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(error.message));
       page.on("console", (message) => {
         if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
       });
       await run();
-      expect(problems, "console errors and warnings").toEqual([]);
+      if (failOnConsoleProblems) expect(problems, "console errors and warnings").toEqual([]);
     },
     { auto: true },
   ],
@@ -92,9 +98,9 @@ export async function askAssistant(page: Page, question: string) {
 }
 
 /** Clicks a navbar destination, opening the phone menu or the desktop "More" dropdown when needed. */
-export async function clickNavItem(page: Page, name: string, isMobile: boolean) {
+export async function clickNavItem(page: Page, name: string, isPhone: boolean) {
   const nav = page.getByRole("navigation", { name: "Primary" });
-  if (isMobile) {
+  if (isPhone) {
     await page.getByRole("button", { name: "Navigation menu" }).click();
   } else if (["Education", "Skills", "Languages"].includes(name)) {
     await nav.getByRole("button", { name: /^More/ }).click();

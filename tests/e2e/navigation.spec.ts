@@ -5,17 +5,17 @@ import {
 
 for (const from of ["#/", "#/about"]) {
   for (const name of ["About", "Projects", "Experience", "Education", "Skills", "Languages"]) {
-    test(`navbar: ${name} from ${from}`, async ({ page, isMobile }) => {
+    test(`navbar: ${name} from ${from}`, async ({ page, isPhone }) => {
       await open(page, from);
-      await clickNavItem(page, name, isMobile);
+      await clickNavItem(page, name, isPhone);
       await expectAtSection(page, name);
     });
   }
 }
 
 for (const name of ["About", "Experience"]) {
-  test(`navbar: Ctrl/Cmd+click on ${name} opens it in a new tab`, async ({ page, context, isMobile }) => {
-    test.skip(isMobile, "phones have no modifier keys");
+  test(`navbar: Ctrl/Cmd+click on ${name} opens it in a new tab`, async ({ page, context, isPhone }) => {
+    test.skip(isPhone, "phones have no modifier keys");
     await open(page, "#/");
 
     const newTab = context.waitForEvent("page");
@@ -70,7 +70,7 @@ test("Back returns to the visitor's position, not to the section first linked to
   expect(Math.abs((await scrollEnd(page)) - 1200)).toBeLessThanOrEqual(40);
 });
 
-test("navbar highlights the section in view, or the page outside Home", async ({ page, isMobile }) => {
+test("navbar highlights the section in view, or the page outside Home", async ({ page, isPhone }) => {
   // Both the desktop bar and the phone menu are always in the page, so each highlight appears twice.
   const expectCurrent = async (name: string, value: "location" | "page") => {
     const href = `#${name.toLowerCase()}-section`;
@@ -99,7 +99,7 @@ test("navbar highlights the section in view, or the page outside Home", async ({
       document.querySelectorAll("nav a[aria-current]").forEach((link) => seen.add(link.getAttribute("href")!));
     }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
   });
-  await clickNavItem(page, "Experience", isMobile);
+  await clickNavItem(page, "Experience", isPhone);
   await expectAtSection(page, "Experience");
   await expectCurrent("Experience", "location");
   expect(await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toEqual(["#experience-section"]);
@@ -135,7 +135,7 @@ test("navbar highlight changes once between two sections while scrolling by hand
   expect(await highlights()).toEqual(["experience", "education"]);
 });
 
-test("navbar highlight stays on the clicked section when a smooth scroll drops frames", async ({ page, isMobile }) => {
+test("navbar highlight stays on the clicked section when a smooth scroll drops frames", async ({ page, isPhone }) => {
   await open(page, "#/");
   // Replays a scroll to Experience on a busy device: from just above Education straight to where Experience is
   // the nearest section but Education still fills the screen, and then to the end.
@@ -155,15 +155,15 @@ test("navbar highlight stays on the clicked section when a smooth scroll drops f
   await scrollEnd(page);
 
   const highlights = await recordHighlights(page);
-  await clickNavItem(page, "Experience", isMobile);
+  await clickNavItem(page, "Experience", isPhone);
   await expectAtSection(page, "Experience");
   expect(await highlights()).toEqual(["experience"]);
 });
 
-test("navbar highlight follows the last of several quick clicks, then manual scrolling", async ({ page, isMobile }) => {
+test("navbar highlight follows the last of several quick clicks, then manual scrolling", async ({ page, isPhone }) => {
   await open(page, "#/");
   const highlights = await recordHighlights(page);
-  for (const name of ["Skills", "About", "Experience"]) await clickNavItem(page, name, isMobile);
+  for (const name of ["Skills", "About", "Experience"]) await clickNavItem(page, name, isPhone);
   await expectAtSection(page, "Experience");
   expect(await highlights()).toEqual(["skills", "about", "experience"]);
 
@@ -202,17 +202,17 @@ test("navbar highlight is right after Back and Forward, and after the window cha
   await expectHighlighted(nearest);
 });
 
-test("navbar menu works with the keyboard and closes with Escape or an outside click", async ({ page, isMobile }) => {
+test("navbar menu works with the keyboard and closes with Escape or an outside click", async ({ page, isPhone }) => {
   await open(page, "#/");
-  const trigger = page.getByRole("button", isMobile ? { name: "Navigation menu" } : { name: /^More/ });
-  const firstItem = page.getByRole("link", { name: isMobile ? "Home" : "Education" });
+  const trigger = page.getByRole("button", isPhone ? { name: "Navigation menu" } : { name: /^More/ });
+  const firstItem = page.getByRole("link", { name: isPhone ? "Home" : "Education" });
   const lastItem = page.getByRole("link", { name: "Languages" });
 
   await trigger.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(firstItem).toBeFocused();
 
-  if (!isMobile) {
+  if (!isPhone) {
     await page.keyboard.press("ArrowUp");
     await expect(lastItem).toBeFocused();
     await page.keyboard.press("ArrowDown");

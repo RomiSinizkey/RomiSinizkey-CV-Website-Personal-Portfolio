@@ -1,6 +1,7 @@
 import { Github, Linkedin, Mail, FileText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { profile, socialLink } from "@/data/profile";
+import { publicFile } from "@/lib/publicFile";
 import "./QuickLinks.css";
 
 type QuickLink = {
@@ -16,7 +17,7 @@ export function QuickLinks() {
 
   // Resume is the primary action, so it comes first and gets the solid orange style.
   const links: QuickLink[] = [
-    profile.cv && { label: "Resume", href: profile.cv, icon: FileText, primary: true },
+    profile.cv && { label: "Resume", href: publicFile(profile.cv), icon: FileText, primary: true },
     profile.email && { label: "Contact", href: `mailto:${profile.email}`, icon: Mail },
     linkedin && { label: "LinkedIn", href: linkedin, icon: Linkedin },
     github && { label: "GitHub", href: github, icon: Github },

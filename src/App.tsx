@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { PAGE_NAMES, pagePath, type PageName } from "@/data/navigation";
 import { RootLayout } from "@/layout/RootLayout";
@@ -31,7 +32,8 @@ export function App() {
   const [ready, setReady] = useState(false);
 
   return (
-    <>
+    // With reduced motion, framer-motion fades elements in without moving them.
+    <MotionConfig reducedMotion="user">
       <LogoLoader onDone={() => setReady(true)} />
       <div style={{ visibility: ready ? "visible" : "hidden" }}>
         <Routes>
@@ -43,6 +45,6 @@ export function App() {
           <Route path="*" element={<RedirectToHome />} />
         </Routes>
       </div>
-    </>
+    </MotionConfig>
   );
 }

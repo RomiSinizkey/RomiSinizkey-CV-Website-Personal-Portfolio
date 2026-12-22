@@ -27,10 +27,11 @@ npm run dev       # http://localhost:5173
 | `npm run typecheck` | Type-check only |
 | `npm run lint` | Run ESLint |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Build, then browser tests (Playwright) |
+| `npm run test:e2e` | Build, then browser tests in Chromium (Playwright) |
+| `npm run test:e2e:all` | The same in Chromium, Firefox and WebKit |
 | `npm run deploy` | Build and publish to GitHub Pages |
 
-Before the first browser test, run `npx playwright install chromium` once.
+Before the first browser test, run `npx playwright install chromium` once (add `firefox webkit` for all browsers).
 
 ## Where things are
 
@@ -43,7 +44,7 @@ src/
   sections/      Content blocks, used on the home page and on their own page
   layout/        The frame around every page, including the navbar
   components/    assistant/, effects/ and hero/
-  hooks/         Shared navbar behavior
+  hooks/         Shared behavior: navbar, reduced motion
   lib/           Small helper functions
   styles/        Global CSS; other CSS sits next to its component
 public/          Files served as they are: resume, images, favicon
@@ -63,7 +64,7 @@ design/          Logo source, not part of the site
 | How a section looks | `src/sections/` |
 | The hero at the top of the home page | `src/components/hero/` |
 | Global colors and base styles | `src/styles/global.css` |
-| Browser tab title and search description | `index.html` |
+| Search description | `shortDescription` in `src/data/profile.ts` |
 
 Step-by-step instructions, including how to add a page, are in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 

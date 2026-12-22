@@ -38,7 +38,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #f97316;
+  background: var(--brand);
   clip-path: inset(0 100% 0 0);
   transition: clip-path 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -50,16 +50,16 @@
 /* Dark navy text on bright orange keeps the orange identity and passes WCAG AA (about 6.7:1). */
 .homeQuickLinkBtn:hover {
   color: #0b1020;
-  border-color: #f97316;
-  box-shadow: 0 10px 22px rgba(249, 115, 22, 0.3);
+  border-color: var(--brand);
+  box-shadow: 0 10px 22px rgb(var(--brand-rgb) / 0.3);
 }
 
 /* Primary (Resume): solid orange, a lighter orange sweeps in on hover. */
 .homeQuickLinkBtn.is-primary {
-  border-color: #f97316;
-  background: #f97316;
+  border-color: var(--brand);
+  background: var(--brand);
   color: #0b1020;
-  box-shadow: 0 10px 22px rgba(249, 115, 22, 0.24);
+  box-shadow: 0 10px 22px rgb(var(--brand-rgb) / 0.24);
 }
 
 .homeQuickLinkBtn.is-primary::before {
@@ -68,7 +68,7 @@
 
 .homeQuickLinkBtn.is-primary:hover {
   border-color: #fb923c;
-  box-shadow: 0 12px 26px rgba(249, 115, 22, 0.38);
+  box-shadow: 0 12px 26px rgb(var(--brand-rgb) / 0.38);
 }
 
 /* Narrow screens: two balanced rows of equal-width buttons. */

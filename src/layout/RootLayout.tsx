@@ -1,11 +1,12 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { AIAssistantWidget } from "@/components/assistant/AIAssistantWidget";
 import { LuminousCursor } from "@/components/effects/LuminousCursor";
 import { ScrollProgressBar } from "@/components/effects/ScrollProgressBar";
 import { ScrollReactiveBackground } from "@/components/effects/ScrollReactiveBackground";
 import { UnderConstructionOverlay } from "@/components/effects/UnderConstructionOverlay";
-import { isUnderConstruction, sectionForPath } from "@/data/navigation";
+import { pageTitle } from "@/data/metadata";
+import { isUnderConstruction, sectionForPath, SECTIONS } from "@/data/navigation";
 import { TopNavbar } from "./navbar/TopNavbar";
 import "./RootLayout.css";
 
@@ -19,7 +20,12 @@ export function RootLayout({ ready = false }: Props) {
   // The history entry the site was loaded or refreshed on (HomePage uses it to tell a refresh from back/forward).
   const [initialKey] = useState(location.key);
   const isHome = location.pathname === "/";
-  const shouldShowOverlay = isUnderConstruction(sectionForPath(location.pathname));
+  const section = sectionForPath(location.pathname);
+  const shouldShowOverlay = isUnderConstruction(section);
+
+  useEffect(() => {
+    document.title = pageTitle(section && section !== "home" ? SECTIONS[section].label : undefined);
+  }, [section]);
 
   // Open new pages at the top. Back/forward/refresh ("POP") are left to the browser, and
   // links to a home-page section are scrolled by HomePage. "instant" overrides the global smooth scrolling.
@@ -31,7 +37,7 @@ export function RootLayout({ ready = false }: Props) {
   return (
     <div className="root-layout">
       <div className="background-fixed">
-        <ScrollReactiveBackground />
+        <ScrollReactiveBackground ready={ready} />
       </div>
 
       {/* "is-subpage" adds top spacing so standalone pages start below the fixed navbar (see RootLayout.css). */}
