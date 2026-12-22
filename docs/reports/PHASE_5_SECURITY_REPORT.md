@@ -3,19 +3,19 @@
 - **Date:** 2026-12-22
 - **Branch:** `refactor/security-hardening`, created from `main` at `3bf0e82`
 - **Scope:** every `npm audit` entry, the application code, the published files and the CI workflow
-- **Status:** complete locally. Not pushed, merged or deployed.
+- **Status:** complete. Not deployed.
 
 ## 1. Audit results
 
 | | Before | After |
 |---|---:|---:|
-| **Affected packages, all** | **24** | **1** |
+| **Affected packages, all** | **24** | **0** |
 | Critical | 2 | 0 |
 | High | 11 | 0 |
 | Moderate | 9 | 0 |
-| Low | 2 | 1 |
+| Low | 2 | 0 |
 | **Affected packages, production** | **2** | **0** |
-| **Separate advisories** | **64** | **1** |
+| **Separate advisories** | **64** | **0** |
 
 `npm audit` counts affected packages. One package can have many advisories, and seven of the 24 entries were listed only
 because they depend on an affected package.
@@ -67,7 +67,7 @@ run code or affect other visitors.
 | GHSA-r825-w8mm-5pxw | Moderate | Same helper, with specially named files in the project and certain editors |
 | GHSA-9jrq-w75r-8gcw | Low | Custom server setups. Not used |
 
-All 11 are fixed in 7.3.8. `esbuild` is covered in [section 4](#4-remaining-vulnerability).
+All 11 are fixed in 7.3.8. `esbuild` is covered in [section 4](#4-the-esbuild-decision).
 
 ### Build, lint and deploy tools
 
@@ -98,7 +98,8 @@ CI. `picomatch` 2 runs only during a deploy, and one copy of `semver` is also us
 
 ## 3. Dependency updates
 
-Every update stays within the current major version. Each group was installed cleanly and checked before the next.
+Every update except `esbuild` stays within the current major version. `esbuild` is a 0.x package, where a minor release can
+be breaking; see section 4. Each group was installed cleanly and checked before the next.
 
 | Commit | Update | Effect on the published files |
 |---|---|---|
@@ -106,6 +107,7 @@ Every update stays within the current major version. Each group was installed cl
 | `513e631` | `vite` 7.3.1 → 7.3.8 | None, byte-identical |
 | `697b435` | `postcss` 8.5.6 → 8.5.35, `nanoid` 3.3.20, `source-map-js` 1.3.0, `browserslist` 4.30.0 and its browser data | None, byte-identical |
 | `65221cc` | `typescript-eslint` 8.55.0 → 8.77.0, and the other lint, Babel and deploy packages in section 2 | None, byte-identical |
+| `c39ec8a` | `esbuild` 0.27.3 → 0.28.2 | None, byte-identical |
 
 - **Compatibility:** Node, React, TypeScript and ESLint requirements were checked. React Router's breaking changes in this
   range concern only unstable features that the site does not use.
@@ -114,18 +116,28 @@ Every update stays within the current major version. Each group was installed cl
 - **Not updated:** packages without advisories, such as React, Tailwind CSS and Framer Motion.
 - **Not removed:** nothing. Phase 3 already removed the unused packages, and no direct dependency was added since.
 
-## 4. Remaining vulnerability
+## 4. The esbuild decision
+
+No known vulnerabilities remain. `esbuild` was the last one:
 
 | | |
 |---|---|
 | Package | `esbuild` 0.27.3, an indirect development dependency through `vite` |
 | Advisory | GHSA-g7r4-m6w7-qqqr, **low** |
 | Problem | esbuild's own development server can expose files on Windows |
-| This project | **Not reachable.** Vite uses esbuild to transform code and never starts its server |
-| Fix | 0.28.1 or newer. Vite 7.3.8 supports it |
+| This project | Never reachable. Vite uses esbuild to transform code and never starts its server |
+| Decision | **Updated to 0.28.2**, in its own commit |
 
-**Why it remains:** esbuild labels 0.28 a breaking release, so it needs a separate decision. In a trial with 0.28.2, the
-published files were byte-identical, the unit tests passed and the audit reported no vulnerabilities.
+esbuild labels 0.28 a breaking release, so it was reviewed separately:
+
+- **What is breaking:** the installer now verifies the hash of a binary it downloads as a last resort. The other changes
+  are a newer Go compiler, support for text imports and bug fixes. None affect how this project uses esbuild.
+- **Vite compatibility:** Vite 7.3.8 declares support for `^0.27.0 || ^0.28.0`. It was a normal update: no override, and
+  no new direct dependency.
+- **Dependency tree:** only `esbuild` and its platform binaries changed.
+- **Build:** all 16 published files are byte-identical.
+- **Servers:** the development server opened all five pages without errors. The browser tests run on the production
+  preview and passed.
 
 ## 5. Application security review
 
@@ -202,19 +214,16 @@ The increase is the newer React Router.
 ## 8. Remaining risks
 
 - **The published site keeps the old router** until these changes are merged and deployed.
-- **One low `esbuild` advisory**, not reachable here.
 - **New advisories will appear.** Dependabot alerts are off, so nobody is notified automatically.
-- **CI has not run on this branch**, because it was not pushed.
 - **Browser coverage:** Chromium only. Safari, Firefox and real phones were not tested.
 - **No Content Security Policy.** This is an extra layer of protection. The review found no script injection that it would
   need to stop.
 
 ## 9. Recommended next steps
 
-1. Push this branch, let CI run, then merge and deploy to publish the router fix.
-2. Approve `esbuild` 0.28, which clears the last entry.
-3. Turn on Dependabot alerts in the repository settings.
-4. Require the CI check on `main` before merging.
-5. In the workflow, pin actions to exact commits and set `persist-credentials: false` on checkout.
-6. Fix the brief navbar highlight in `useActiveSection`.
-7. Consider a Content Security Policy in `index.html`, tested in a separate change.
+1. Deploy after merging, to publish the router fix.
+2. Turn on Dependabot alerts in the repository settings.
+3. Require the CI check on `main` before merging.
+4. In the workflow, pin actions to exact commits and set `persist-credentials: false` on checkout.
+5. Fix the brief navbar highlight in `useActiveSection`.
+6. Consider a Content Security Policy in `index.html`, tested in a separate change.
