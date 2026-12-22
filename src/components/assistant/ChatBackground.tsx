@@ -34,14 +34,14 @@ export const ChatBackground = memo(function ChatBackground() {
 
       {/* Animated AI text - background layer */}
       <div className="absolute left-1/2 top-[58%] z-0 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-65">
-        <h1 className="ai-fill-text">
+        <div className="ai-fill-text">
           <span className="ai-fill-letter" data-letter="A">
             A
           </span>
           <span className="ai-fill-letter" data-letter="I">
             I
           </span>
-        </h1>
+        </div>
 
         <div className="ai-glow-line" />
       </div>

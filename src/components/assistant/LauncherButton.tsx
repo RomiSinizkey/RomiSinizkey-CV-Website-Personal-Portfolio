@@ -5,7 +5,7 @@ const LETTERS = Array.from("ASK AI");
 const LETTER_INDEXES = LETTERS.flatMap((letter, index) => (letter === " " ? [] : [index]));
 
 /** The floating "ASK AI" button. One letter at a time fills with orange; hovering fills all of them. */
-export function LauncherButton({ onOpen }: { onOpen: () => void }) {
+export function LauncherButton({ onOpen, autoFocus }: { onOpen: () => void; autoFocus: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
 
@@ -26,8 +26,8 @@ export function LauncherButton({ onOpen }: { onOpen: () => void }) {
         onClick={onOpen}
         className="aiw-launcher-button aiw-launcher-animated"
         aria-label="Ask AI assistant"
-        aria-expanded={false} // the button is hidden while the chat is open
-        aria-controls="portfolio-ai-chat"
+        aria-haspopup="dialog"
+        autoFocus={autoFocus}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
