@@ -31,7 +31,7 @@ export function RootLayout({ ready = false }: Props) {
   return (
     <div className="root-layout">
       <div className="background-fixed">
-        <ScrollReactiveBackground />
+        <ScrollReactiveBackground ready={ready} />
       </div>
 
       {/* "is-subpage" adds top spacing so standalone pages start below the fixed navbar (see RootLayout.css). */}
