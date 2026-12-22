@@ -1,5 +1,6 @@
 import type { PageName, SectionName } from "@/data/navigation";
 import { profile, socialLink } from "@/data/profile";
+import { publicFile } from "@/lib/publicFile";
 
 export type AiIntentKey =
   | "home"
@@ -168,7 +169,7 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
 
   resume: {
     keywords: ["resume", "cv", "c v", "curriculum vitae"],
-    ...openLink(profile.cv, "Opening the resume in a new tab."),
+    ...openLink(profile.cv && publicFile(profile.cv), "Opening the resume in a new tab."),
   },
 
   contact: {

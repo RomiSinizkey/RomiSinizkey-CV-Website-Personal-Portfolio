@@ -1,9 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "node:url";
+import { metadataTags } from "./src/data/metadata";
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), { name: "profile-metadata", transformIndexHtml: () => metadataTags() }],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

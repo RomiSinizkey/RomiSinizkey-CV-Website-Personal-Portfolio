@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { GraduationCap, History, MapPin, Rocket, User } from "lucide-react";
 import { profile } from "@/data/profile";
+import { publicFile } from "@/lib/publicFile";
 import "./AboutSection.css";
 
 function IdBadge({ name, role }: { name: string; role: string }) {
@@ -29,8 +30,7 @@ function PortraitBackground() {
     <div
       className="fixed inset-0 z-0 w-full h-full overflow-hidden pointer-events-none"
       style={{
-        // BASE_URL keeps the path valid when deployed under a sub-path (GitHub Pages).
-        backgroundImage: `url(${import.meta.env.BASE_URL}images/portrait.jpg)`,
+        backgroundImage: `url(${publicFile("images/portrait.jpg")})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",

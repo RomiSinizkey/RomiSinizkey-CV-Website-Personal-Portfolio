@@ -1,20 +1,21 @@
 import { expect, expectAtSection, expectHome, open, scrollEnd, test } from "./helpers";
 
 const routes = [
-  { hash: "#/", heading: "Romi Sinizkey" },
-  { hash: "#/about", heading: /Get to know/ },
-  { hash: "#/projects", heading: "Projects" },
-  { hash: "#/education", heading: "Education" },
-  { hash: "#/experience", heading: "Experience" },
+  { hash: "#/", heading: "Romi Sinizkey", tabTitle: "Romi Sinizkey — Software Developer | Computer Science Student" },
+  { hash: "#/about", heading: /Get to know/, tabTitle: "About — Romi Sinizkey" },
+  { hash: "#/projects", heading: "Projects", tabTitle: "Projects — Romi Sinizkey" },
+  { hash: "#/education", heading: "Education", tabTitle: "Education — Romi Sinizkey" },
+  { hash: "#/experience", heading: "Experience", tabTitle: "Experience — Romi Sinizkey" },
 ];
 
-for (const { hash, heading } of routes) {
+for (const { hash, heading, tabTitle } of routes) {
   test(`${hash} opens directly and survives a refresh`, async ({ page }) => {
     // includeHidden: these pages are inert under the Under Construction overlay in production builds.
     const title = page.getByRole("heading", { level: 1, name: heading, includeHidden: true });
 
     await open(page, hash);
     await expect(title).toBeAttached();
+    await expect(page).toHaveTitle(tabTitle);
 
     await page.reload();
     await expect(title).toBeAttached();
@@ -37,6 +38,18 @@ for (const name of ["About", "Skills", "Languages"]) {
     await expectAtSection(page, name);
   });
 }
+
+test("the page source has the metadata, once each and without contact details", async ({ request }) => {
+  const html = await (await request.get("./")).text(); // as sent, before any JavaScript runs
+  for (const tag of ["<title>", 'name="description"', 'property="og:title"', 'property="og:image"', 'rel="canonical"']) {
+    expect(html.split(tag), tag).toHaveLength(2);
+  }
+  expect(html.indexOf("<meta charset"), "browsers look for it in the first 1024 bytes only").toBeLessThan(900);
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]);
+  expect(data).toMatchObject({ "@type": "Person", name: "Romi Sinizkey", jobTitle: "Software Developer" });
+  expect(data.knowsAbout).toContain("SQL");
+  expect(html).not.toMatch(/@gmail|mailto:|tel:/);
+});
 
 test.describe("with the intro animation", () => {
   test.use({ skipIntro: false });

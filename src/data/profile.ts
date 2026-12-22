@@ -28,6 +28,8 @@ export type Profile = {
   headline: string;
   location?: string;
   summary: string;
+  /** One sentence for search results and link previews; read after "<name> is a". */
+  shortDescription: string;
   /** Shown with the quick facts in the About section. */
   availability: string;
   socials: Social[];
@@ -38,6 +40,7 @@ export type Profile = {
   projects: ProjectItem[];
   email: string;
   phone?: string;
+  /** File name in public/. */
   cv?: string;
 };
 
@@ -48,6 +51,8 @@ export const profile: Profile = {
   location: "Israel, Tzur Hadassah",
   summary:
     "3rd-year Computer Science student with strong foundations in algorithms, data structures, operating systems, and web development. I work hands-on with Python, JavaScript, C, C++, and SQL, and I've built features on a live production platform at a startup — full-stack, from customer order search to data management and system integration. Looking for an internship or entry-level role where I can keep growing as a backend, full-stack, or frontend engineer.",
+  shortDescription:
+    "Software Developer and Computer Science student with experience building web applications using React, TypeScript, and Python.",
   availability: "Open to internship / entry-level roles",
   socials: [
     { label: "GitHub", href: "https://github.com/RomiSinizkey" },
@@ -55,8 +60,7 @@ export const profile: Profile = {
   ],
   email: "sinizromi@gmail.com",
   phone: "0544276740",
-  // File lives in public/. BASE_URL keeps the link valid under the GitHub Pages sub-path.
-  cv: `${import.meta.env.BASE_URL}Romi_cv.pdf`,
+  cv: "Romi_cv.pdf",
   education: [
     {
       institution: "Jerusalem Multidisciplinary College",
