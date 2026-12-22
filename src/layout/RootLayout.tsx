@@ -4,6 +4,7 @@ import { AIAssistantWidget } from "@/components/assistant/AIAssistantWidget";
 import { LuminousCursor } from "@/components/effects/LuminousCursor";
 import { ScrollProgressBar } from "@/components/effects/ScrollProgressBar";
 import { ScrollReactiveBackground } from "@/components/effects/ScrollReactiveBackground";
+import { UnderConstructionNotice } from "@/components/effects/UnderConstructionNotice";
 import { UnderConstructionOverlay } from "@/components/effects/UnderConstructionOverlay";
 import { pageTitle } from "@/data/metadata";
 import { isUnderConstruction, sectionForPath, SECTIONS } from "@/data/navigation";
@@ -50,9 +51,16 @@ export function RootLayout({ ready = false }: Props) {
         <ScrollProgressBar />
         <TopNavbar />
         <AIAssistantWidget ready={ready} />
-        {/* inert while the overlay covers this page (same condition), so its hidden content cannot be focused or clicked. */}
-        <main id="main-content" inert={shouldShowOverlay}>
-          <Outlet context={{ ready, isInitialEntry: location.key === initialKey }} />
+        <main id="main-content">
+          {shouldShowOverlay && (
+            <UnderConstructionNotice as="h1" heading="Under construction">
+              This page is not finished yet. Use the navigation to visit another part of the site.
+            </UnderConstructionNotice>
+          )}
+          {/* inert while the overlay covers this page (same condition), so its hidden content cannot be focused or clicked. */}
+          <div inert={shouldShowOverlay}>
+            <Outlet context={{ ready, isInitialEntry: location.key === initialKey }} />
+          </div>
         </main>
       </div>
     </div>

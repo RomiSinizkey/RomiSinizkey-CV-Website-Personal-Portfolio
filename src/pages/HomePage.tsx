@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigationType, useOutletContext } from "react-router-dom";
+import { UnderConstructionNotice } from "@/components/effects/UnderConstructionNotice";
 import { UnderConstructionOverlay } from "@/components/effects/UnderConstructionOverlay";
 import { HeroTitle } from "@/components/hero/HeroTitle";
 import { NameLogo } from "@/components/hero/NameLogo";
 import { QuickLinks } from "@/components/hero/QuickLinks";
-import { isUnderConstruction, SECTION_NAMES, sectionId, type SectionName } from "@/data/navigation";
+import { isUnderConstruction, SECTION_NAMES, SECTIONS, sectionId, type SectionName } from "@/data/navigation";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { cn } from "@/lib/cn";
 import { AboutSection } from "@/sections/AboutSection";
@@ -104,16 +105,22 @@ export function HomePage() {
       </section>
 
       {contentSections.map((name) => (
-        <section
-          key={name}
-          id={sectionId(name)}
-          // Unfinished sections are always inert (no focus, clicks or screen readers), not only while the
-          // overlay shows, so Tab can never slip into them from Home or About.
-          inert={isUnderConstruction(name)}
-          className={cn("relative z-20 min-h-[120vh]", name === "about" ? "px-4 py-20 md:px-6 md:py-28" : "px-6 py-28")}
-        >
-          {SECTION_CONTENT[name]}
-        </section>
+        <Fragment key={name}>
+          {isUnderConstruction(name) && (
+            <UnderConstructionNotice as="h2" heading={SECTIONS[name].label}>
+              This section is under construction.
+            </UnderConstructionNotice>
+          )}
+          <section
+            id={sectionId(name)}
+            // Unfinished sections are always inert (no focus, clicks or screen readers), not only while the
+            // overlay shows, so Tab can never slip into them from Home or About.
+            inert={isUnderConstruction(name)}
+            className={cn("relative z-20 min-h-[120vh]", name === "about" ? "px-4 py-20 md:px-6 md:py-28" : "px-6 py-28")}
+          >
+            {SECTION_CONTENT[name]}
+          </section>
+        </Fragment>
       ))}
     </div>
   );
