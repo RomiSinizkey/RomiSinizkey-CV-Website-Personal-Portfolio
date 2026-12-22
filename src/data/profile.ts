@@ -75,16 +75,16 @@ export const profile: Profile = {
     }
   ],
   skills: [
-    { group: "Frontend", items: ["React", "TypeScript", "Vite"] },
-    { group: "Backend", items: ["Node.js", "Express", "Python"] },
-    { group: "Tools", items: ["Docker", "Git", "SQL (MariaDB/MySQL)"] }
+    { group: "Frontend", items: ["React", "TypeScript", "JavaScript", "Vite"] },
+    { group: "Backend & Systems", items: ["Node.js", "Express", "Python", "FastAPI", "C++", "C"] },
+    { group: "Tools", items: ["Docker", "Git", "Linux", "SQL (PostgreSQL/MariaDB/MySQL)", "Playwright", "Pytest"] }
   ],
   languages: ["Hebrew", "English"],
   projects: [
     {
       name: "Smart Order Dashboard",
-      desc: "A React+TS dashboard for order management with clean UI and API integration.",
-      tech: ["React", "TypeScript", "Vite"],
+      desc: "A full-stack order management dashboard with a React and TypeScript UI, an Express REST API, and an SQLite database.",
+      tech: ["React", "TypeScript", "Vite", "Express", "SQLite"],
       link: "https://github.com/RomiSinizkey/smart-order-dashboard",
     },
     {
@@ -96,7 +96,7 @@ export const profile: Profile = {
     {
       name: "GTA-Clone",
       desc: "GTA clone project (open-source) – gameplay & systems exploration.",
-      tech: ["Unity", "C#"],
+      tech: ["C++", "SFML"],
       link: "https://github.com/GTA-Clone/GTA-Clone",
     },
   ]
