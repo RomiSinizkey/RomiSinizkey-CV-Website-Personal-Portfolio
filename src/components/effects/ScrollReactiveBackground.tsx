@@ -29,7 +29,7 @@ function rgb(color: [number, number, number], alpha = 1) {
   return `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
 }
 
-export default function ScrollReactiveBackground() {
+export function ScrollReactiveBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animationRef = useRef<number>(0);
   const scrollTargetRef = useRef(0);

@@ -5,7 +5,7 @@ import "./HeroTitle.css";
 const COMPUTER_SCIENCE_TITLE = "Computer Science";
 const COMPUTER_SCIENCE_CHARS = Array.from(COMPUTER_SCIENCE_TITLE);
 
-export default function HeroTitle() {
+export function HeroTitle() {
   const [activeCharIndex, setActiveCharIndex] = useState<number | null>(null);
 
   const updateActiveChar = (event: ReactPointerEvent<HTMLSpanElement>) => {

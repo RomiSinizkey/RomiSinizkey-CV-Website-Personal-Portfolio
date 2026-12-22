@@ -28,6 +28,8 @@ export type Profile = {
   headline: string;
   location?: string;
   summary: string;
+  /** Shown with the quick facts in the About section. */
+  availability: string;
   socials: Social[];
   education: EducationItem[];
   experience: ExperienceItem[];
@@ -46,6 +48,7 @@ export const profile: Profile = {
   location: "Israel, Tzur Hadassah",
   summary:
     "3rd-year Computer Science student with strong foundations in algorithms, data structures, operating systems, and web development. I work hands-on with Python, JavaScript, C, C++, and SQL, and I've built features on a live production platform at a startup — full-stack, from customer order search to data management and system integration. Looking for an internship or entry-level role where I can keep growing as a backend, full-stack, or frontend engineer.",
+  availability: "Open to internship / entry-level roles",
   socials: [
     { label: "GitHub", href: "https://github.com/RomiSinizkey" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/romi-sinizkey-30a7b7322/" }
@@ -75,16 +78,16 @@ export const profile: Profile = {
     }
   ],
   skills: [
-    { group: "Frontend", items: ["React", "TypeScript", "Vite"] },
-    { group: "Backend", items: ["Node.js", "Express", "Python"] },
-    { group: "Tools", items: ["Docker", "Git", "SQL (MariaDB/MySQL)"] }
+    { group: "Frontend", items: ["React", "TypeScript", "JavaScript", "Vite"] },
+    { group: "Backend & Systems", items: ["Node.js", "Express", "Python", "FastAPI", "C++", "C"] },
+    { group: "Tools", items: ["Docker", "Git", "Linux", "SQL (PostgreSQL/MariaDB/MySQL)", "Playwright", "Pytest"] }
   ],
   languages: ["Hebrew", "English"],
   projects: [
     {
       name: "Smart Order Dashboard",
-      desc: "A React+TS dashboard for order management with clean UI and API integration.",
-      tech: ["React", "TypeScript", "Vite"],
+      desc: "A full-stack order management dashboard with a React and TypeScript UI, an Express REST API, and an SQLite database.",
+      tech: ["React", "TypeScript", "Vite", "Express", "SQLite"],
       link: "https://github.com/RomiSinizkey/smart-order-dashboard",
     },
     {
@@ -96,10 +99,13 @@ export const profile: Profile = {
     {
       name: "GTA-Clone",
       desc: "GTA clone project (open-source) – gameplay & systems exploration.",
-      tech: ["Unity", "C#"],
+      tech: ["C++", "SFML"],
       link: "https://github.com/GTA-Clone/GTA-Clone",
     },
   ]
-
 };
+
+export function socialLink(label: string) {
+  return profile.socials.find((social) => social.label === label)?.href;
+}
  

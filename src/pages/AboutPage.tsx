@@ -1,5 +1,5 @@
 import { AboutSection } from "@/sections/AboutSection";
 
-export default function AboutPage() {
+export function AboutPage() {
   return <AboutSection />;
 }

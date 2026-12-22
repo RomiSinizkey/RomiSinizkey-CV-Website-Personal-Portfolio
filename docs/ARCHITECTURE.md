@@ -1,0 +1,429 @@
+# Architecture
+
+How the site is organized, how it works, and how to extend it.
+
+**Contents:** [Overview](#1-overview) · [Directory tree](#2-directory-tree) · [Files](#3-what-each-file-does) ·
+[Startup](#4-startup-and-rendering) · [Navigation](#5-routing-and-navigation) · [Components](#6-component-hierarchy) ·
+[Assistant](#7-assistant) · [Data and state](#8-data-and-state) · [Styling](#9-styling) · [Testing](#10-testing) ·
+[Build and deployment](#11-build-and-deployment) · [Conventions](#12-conventions) · [How to extend](#13-how-to-extend)
+
+## 1. Overview
+
+A static single-page React app on GitHub Pages. It has no backend, database, login or external API.
+
+Three ideas explain most of the code:
+
+1. **Two data files drive the site.** `profile.ts` holds what it says; `navigation.ts` holds which sections exist.
+2. **Sections appear twice.** Most sections are shown on the home page (`embedded`) and also on a page of their own.
+3. **The published site covers unfinished sections** with an "Under Construction" overlay. In local development
+   (`npm run dev`) there is no overlay.
+
+## 2. Directory tree
+
+```
+.
+├── .github/workflows/ci.yml       Checks on pull requests and pushes to main
+├── README.md
+├── index.html                     Page shell, SEO tags, structured data
+├── package.json, package-lock.json
+├── vite.config.ts                 Build, "@" alias, GitHub Pages base path
+├── vitest.config.ts               Unit test settings
+├── playwright.config.ts           Browser test settings
+├── postcss.config.js              Tailwind and Autoprefixer
+├── eslint.config.js
+├── tsconfig.json                  Combines the three below
+├── tsconfig.app.json / tsconfig.node.json / tsconfig.test.json
+├── vercel.json                    Vercel rewrite rule; not used by GitHub Pages
+├── design/logo-brand-sheet.png    Logo source, not published
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── reports/                   Project history
+├── public/                        Published as is
+│   ├── Romi_cv.pdf
+│   ├── favicon.svg, og-image.png
+│   └── images/portrait.jpg
+├── tests/
+│   ├── unit/detectIntent.test.ts
+│   └── e2e/
+│       ├── helpers.ts
+│       ├── routes.spec.ts
+│       ├── navigation.spec.ts
+│       └── assistant.spec.ts
+└── src/
+    ├── main.tsx
+    ├── App.tsx
+    ├── data/
+    │   ├── profile.ts
+    │   └── navigation.ts
+    ├── pages/
+    │   ├── HomePage.tsx
+    │   └── AboutPage.tsx, EducationPage.tsx, ExperiencePage.tsx, ProjectsPage.tsx
+    ├── sections/
+    │   ├── AboutSection.tsx / .css
+    │   ├── ProjectsSection.tsx
+    │   ├── EducationSection.tsx, ExperienceSection.tsx
+    │   ├── TimelineSection.tsx
+    │   └── SkillsSection.tsx, LanguagesSection.tsx
+    ├── layout/
+    │   ├── RootLayout.tsx / .css
+    │   └── navbar/
+    │       ├── TopNavbar.tsx
+    │       ├── DesktopNav.tsx / .css
+    │       ├── MobileNav.tsx / .css
+    │       ├── SectionLink.tsx
+    │       └── NavIcon.tsx
+    ├── components/
+    │   ├── assistant/
+    │   │   ├── AIAssistantWidget.tsx
+    │   │   ├── LauncherButton.tsx / .css
+    │   │   ├── ChatWindow.tsx / .css
+    │   │   ├── ChatBackground.tsx / .css
+    │   │   ├── ParticlesBackground.tsx
+    │   │   ├── aiIntents.ts, detectIntent.ts
+    │   │   └── useConversation.ts, useIntentAction.ts
+    │   ├── effects/
+    │   │   ├── LogoLoader.tsx / .css
+    │   │   ├── LuminousCursor.tsx / .css
+    │   │   ├── ScrollProgressBar.tsx / .css
+    │   │   ├── ScrollReactiveBackground.tsx
+    │   │   └── UnderConstructionOverlay.tsx / .css
+    │   └── hero/
+    │       └── NameLogo, HeroTitle, QuickLinks (.tsx / .css each)
+    ├── hooks/
+    │   ├── useActiveSection.ts
+    │   └── useDismissableMenu.ts
+    ├── lib/
+    │   ├── cn.ts
+    │   └── scrollToSection.ts
+    └── styles/
+        ├── global.css
+        └── sections.css
+```
+
+## 3. What each file does
+
+| File | Responsibility |
+|---|---|
+| `main.tsx` | Mounts the app and loads the font and global CSS |
+| `App.tsx` | Shows the intro, maps addresses to pages, sends unknown addresses to Home |
+| **data/** | |
+| `profile.ts` | All personal and professional content, with its types |
+| `navigation.ts` | The list of sections, and small functions that read it |
+| **pages/** | |
+| `HomePage.tsx` | Hero and all sections; scrolls to linked sections; shows the overlay |
+| Other pages | Show one section as a full page |
+| **sections/** | |
+| `AboutSection.tsx` | Introduction card with quick facts and ID badge |
+| `ProjectsSection.tsx` | Project cards |
+| `TimelineSection.tsx` | Shared layout for dated entries |
+| `EducationSection.tsx`, `ExperienceSection.tsx` | Pass profile data to `TimelineSection` |
+| `SkillsSection.tsx`, `LanguagesSection.tsx` | Home page only |
+| **layout/** | |
+| `RootLayout.tsx` | Background, cursor, progress bar, navbar, assistant and overlay around each page; opens new pages at the top |
+| `navbar/TopNavbar.tsx` | Decides what a navigation click does |
+| `navbar/DesktopNav.tsx`, `navbar/MobileNav.tsx` | The bar with its "More" menu, and the phone menu |
+| `navbar/SectionLink.tsx`, `navbar/NavIcon.tsx` | One link, and the icons |
+| **hooks/** | |
+| `useActiveSection.ts` | Which section the navbar highlights |
+| `useDismissableMenu.ts` | Opening, closing and keyboard focus of a menu |
+| **lib/** | |
+| `scrollToSection.ts` | Smooth scroll that keeps the heading below the navbar |
+| `cn.ts` | Joins CSS class names |
+| **components/effects/** | |
+| `LogoLoader.tsx` | Intro animation, once per browser tab |
+| `LuminousCursor.tsx` | Custom mouse cursor |
+| `ScrollReactiveBackground.tsx` | Animated canvas background |
+| `ScrollProgressBar.tsx` | Line at the top showing scroll progress |
+| `UnderConstructionOverlay.tsx` | Covers unfinished sections |
+
+The assistant's files are described in [section 7](#7-assistant).
+
+## 4. Startup and rendering
+
+1. `index.html` loads `main.tsx`, which renders `App` inside `HashRouter`.
+2. `LogoLoader` plays for about 3 seconds. The page is already rendered behind it but hidden.
+3. When the intro ends, `App` sets `ready`. The page becomes visible and the assistant button appears.
+4. `RootLayout` stays in place while visitors move between pages; only the page inside it changes.
+
+The intro is skipped if it already played in this tab, and shortened when the visitor prefers reduced motion.
+
+## 5. Routing and navigation
+
+### Addresses
+
+`HashRouter` keeps the address after `#`, because GitHub Pages can only serve one HTML file.
+
+| Address | Result |
+|---|---|
+| `#/` | Home |
+| `#/about`, `#/projects`, `#/education`, `#/experience` | That page |
+| `#skills-section` and similar | Home, scrolled to that section |
+| Anything else | Top of Home |
+
+`App` builds the routes from `navigation.ts`.
+
+### Section list
+
+Each entry in `navigation.ts` has a `label` and these optional settings:
+
+| Setting | Effect |
+|---|---|
+| `route` | The section also has its own page |
+| `inMoreMenu` | On desktop, listed under "More" |
+| `underConstruction` | Covered and not clickable on the published site |
+
+The order of entries is the order on the home page and in the navbar.
+
+### What happens on a click
+
+- **Navbar, on Home:** scrolls to the section. The address does not change.
+- **Navbar, on another page:** opens Home with `state.scrollTo`, and `HomePage` scrolls there.
+- **Ctrl/Cmd/Shift/Alt + click:** left to the browser, so a new tab opens.
+
+### Scroll position
+
+| Situation | Result | Where |
+|---|---|---|
+| New page | Starts at the top | `RootLayout` |
+| Link to a section | Scrolls to it | `HomePage` |
+| Back or Forward | Returns to the previous position | Browser |
+| Refresh after a section link | Returns to that section | `HomePage` |
+
+### Two section trackers
+
+`useActiveSection` (navbar highlight) and `useMostVisibleSection` in `HomePage` (overlay) look alike, but they
+switch at different scroll positions. Merging them would change when the overlay appears.
+
+## 6. Component hierarchy
+
+```
+App
+├── LogoLoader
+└── RootLayout
+    ├── ScrollReactiveBackground
+    ├── UnderConstructionOverlay        on unfinished pages
+    ├── LuminousCursor
+    ├── ScrollProgressBar
+    ├── TopNavbar
+    │   ├── DesktopNav → SectionLink, NavIcon
+    │   └── MobileNav  → SectionLink, NavIcon
+    ├── AIAssistantWidget
+    │   ├── LauncherButton              while closed
+    │   └── ChatWindow                  while open
+    │       └── ChatBackground → ParticlesBackground
+    └── current page
+        ├── HomePage
+        │   ├── UnderConstructionOverlay    over unfinished sections
+        │   ├── NameLogo, HeroTitle, QuickLinks
+        │   └── all sections (embedded)
+        └── or AboutPage, ProjectsPage, EducationPage, ExperiencePage → one section
+```
+
+## 7. Assistant
+
+It matches keywords in the browser. No message leaves the visitor's device.
+
+```
+message → useConversation → detectIntent → reply from aiIntents → useIntentAction → navigate or open a link
+```
+
+| File | Role |
+|---|---|
+| `AIAssistantWidget.tsx` | Opens and closes the chat |
+| `LauncherButton.tsx` | The "ASK AI" button |
+| `ChatWindow.tsx` | Messages, input and scrolling inside the chat |
+| `ChatBackground.tsx`, `ParticlesBackground.tsx` | Decoration behind the messages |
+| `useConversation.ts` | The messages, and when replies appear |
+| `aiIntents.ts` | **What it understands, answers and does** |
+| `detectIntent.ts` | Chooses the intent for a message |
+| `useIntentAction.ts` | Carries out the intent |
+
+**How a message is matched** (`detectIntent`):
+
+1. Case, accents and punctuation are ignored.
+2. If the whole message equals an `exactKeywords` entry, that intent wins.
+3. Otherwise the matching keyword with the most words wins: "work experience" beats "work".
+   On a tie, the intent listed first wins.
+4. `fallbackKeywords` are tried only when nothing else matched.
+5. With no match, the assistant repeats the question and stays open.
+
+Only whole words count, with an optional plural "s", so "top" does not match "laptop".
+
+## 8. Data and state
+
+- **Content** is imported directly from `profile.ts`. Components do not keep copies of it.
+- **State** lives in the component or hook that uses it. There is no state library, and none is needed.
+- **Passed down from `RootLayout`:** `isInitialEntry`, through React Router's outlet context. `HomePage` uses it to
+  tell a refresh from Back or Forward.
+- **Stored in the browser:** one `sessionStorage` entry that remembers the intro was seen.
+
+`index.html` cannot import `profile.ts`, so its title, descriptions and skills list are **separate copies**.
+
+## 9. Styling
+
+| Where | What |
+|---|---|
+| Tailwind classes in components | Most layout and spacing |
+| `ComponentName.css` beside the component | Animations and detailed effects |
+| `styles/sections.css` | Cards, pills and titles shared by home page sections |
+| `styles/global.css` | Tailwind setup, design tokens, base elements, page texture |
+
+**Load order:** component CSS first, then the font, `global.css` and `sections.css`.
+
+**Things to know**
+
+- **Some Tailwind classes do nothing on certain elements.** `global.css` resets margins on headings and `p`, the font on
+  `button`, and the color on `a`. These rules override Tailwind, so `mb-2` on a `p` has no effect. Use a `div`,
+  or `gap` on the parent.
+- **Tailwind looks for class names in `src/` only.** Text in docs and tests never affects the site.
+- **The orange `#f97316` is written directly in several files.** It is not a token.
+- **Navbar breakpoint:** 640px, repeated in `DesktopNav` and `MobileNav` (`.tsx` and `.css`).
+
+**Layers, from back to front:** background, page, progress bar (80), overlay (99998), navbar (99999), assistant.
+The intro covers the page while it plays because the rest is hidden.
+
+## 10. Testing
+
+| Suite | Checks | Command |
+|---|---|---|
+| Unit, Vitest | 68 assistant phrases | `npm test` |
+| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant | `npm run test:e2e` |
+
+Browser tests run on the **production build**, under the real GitHub Pages path, at desktop (1280×800) and phone
+(375×667) size. Any browser error or warning fails the test. Port 4173 must be free.
+
+`tests/e2e/helpers.ts` has the shared actions, such as `open`, `clickNavItem`, `askAssistant` and `expectAtSection`.
+
+## 11. Build and deployment
+
+- `npm run build` type-checks, then creates `dist/`. Libraries go in separate files, so browsers can cache them.
+- `npm run deploy` builds, then publishes `dist/` to the `gh-pages` branch.
+- The production base path, `/RomiSinizkey-CV-Website-Personal-Portfolio/`, is set in `vite.config.ts`. Renaming the
+  repository means changing it there, in `playwright.config.ts`, and in the full addresses in `index.html`
+  and `package.json`.
+- CI runs type check, lint, unit tests, build and browser tests. **It never deploys.**
+- `vercel.json` would only matter on Vercel, which would also need the base path set to `/`.
+
+## 12. Conventions
+
+| Topic | Rule |
+|---|---|
+| Components | `PascalCase.tsx`, one main component per file, same name as the file |
+| Hooks | `useSomething.ts`. Shared ones in `hooks/`; feature-only ones beside the feature |
+| Helpers and data | `camelCase.ts`, named after what they contain. No `utils.ts` |
+| Types | Beside the code that uses them. No `types/` folder |
+| CSS files | Same name as the component, imported last in it |
+| Exports | Always named, never default (config files excepted) |
+| Imports | `./` in the same folder or below; `@/` for everything else. No `index.ts` files |
+| Tests | `*.test.ts` for unit, `*.spec.ts` for browser |
+| Files in `public/` | Keep names stable, because they are public addresses |
+
+**Where does new code go?**
+
+- Text about Romi → `data/profile.ts`
+- Used by one component → the same file, or the same folder
+- A content block → `sections/`
+- Around every page → `layout/`
+- Shared behavior → `hooks/`; shared function → `lib/`
+
+Create a shared component when something is used a second time, not before.
+
+## 13. How to extend
+
+After any change, run `npm run lint`, `npm test` and `npm run test:e2e`.
+
+### Add a portfolio project
+
+Add an entry to `projects` in `src/data/profile.ts`:
+
+```ts
+{
+  name: "My Project",
+  desc: "One sentence about it.",
+  tech: ["TypeScript", "Express"],
+  link: "https://github.com/...",
+},
+```
+
+It appears on the home page and the Projects page.
+
+### Update personal information
+
+1. Edit `src/data/profile.ts`.
+2. If the name, role or description changed, also update the title, descriptions and structured data in `index.html`.
+
+### Update professional experience
+
+Edit `experience` in `src/data/profile.ts`, newest first. The first entry also appears in the About section as
+"Former: … (temporary)". That wording is in `QuickFacts` in `AboutSection.tsx`; change it if it no longer fits.
+
+### Add a technical skill
+
+1. Add it to a group in `skills` in `src/data/profile.ts`.
+2. Add it to `knowsAbout` in `index.html`.
+
+Three groups fill one row on desktop; a fourth starts a new row.
+
+### Replace the resume PDF
+
+Replace `public/Romi_cv.pdf` and keep the name. For a different name, also update `cv` in `profile.ts`.
+
+### Add a section, with or without its own page
+
+1. Add an entry to `src/data/navigation.ts`, for example:
+   ```ts
+   hobbies: { label: "Hobbies", route: "/hobbies", inMoreMenu: true },
+   ```
+   Leave out `route` for a home-page-only section.
+2. Create `src/sections/HobbiesSection.tsx`.
+3. Run `npm run typecheck`. It lists what is missing:
+   - content in `SECTION_CONTENT` (`HomePage.tsx`)
+   - an icon in `ICON_PATHS` (`NavIcon.tsx`)
+   - with a `route`: a page in `src/pages/`, added to `PAGES` (`App.tsx`)
+4. Add the section to the lists in `navigation.spec.ts` and `routes.spec.ts`. If it is in the "More" menu, also add it to
+   `clickNavItem` in `helpers.ts`.
+
+The navbar, address, scrolling, highlighting and overlay then work without further changes.
+
+### Remove "Under Construction"
+
+Delete `underConstruction: true` from the section in `src/data/navigation.ts`.
+
+### Add an assistant command
+
+In `src/components/assistant/aiIntents.ts`:
+
+1. Add a name to `AiIntentKey`.
+2. Add its entry to `AI_INTENTS`:
+   ```ts
+   hobbies: {
+     keywords: ["hobbies", "free time"],
+     reply: "Opening Hobbies.",
+     action: { type: "openPage", page: "hobbies" },
+   },
+   ```
+   Actions are `openPage`, `scrollToSection` and `openLink`.
+3. Add phrases to `tests/unit/detectIntent.test.ts`. Type checking fails until you do.
+
+### Change the global theme
+
+- Page background, text and selection colors: tokens at the top of `src/styles/global.css`.
+- Main orange: search `src/` for `f97316` and `orange-`.
+- Home page cards and pills: `src/styles/sections.css`.
+
+Then check the site at phone and desktop size.
+
+### Add and run tests
+
+- **Assistant phrase:** add it to the right list in `detectIntent.test.ts`.
+- **Browser behavior:** add a test to the matching `*.spec.ts` file. Import `test` and `expect` from `./helpers`, not
+  from Playwright, so the intro is skipped and browser errors are caught.
+
+```bash
+npm test                              # unit tests
+npm run test:e2e                      # build, then all browser tests
+npx playwright test -g "resume"       # one test, on the existing build
+npx playwright show-trace <file>      # inspect a failure; the path is in the output
+```
+
+If you changed the site, run `npm run build` before using `npx playwright test` directly.

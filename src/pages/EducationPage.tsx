@@ -1,5 +1,5 @@
 import { EducationSection } from "@/sections/EducationSection";
 
-export default function EducationPage() {
+export function EducationPage() {
   return <EducationSection />;
 }

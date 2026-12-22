@@ -1,8 +1,9 @@
-"use client";
-
+import { memo } from "react";
 import { ParticlesBackground } from "./ParticlesBackground";
+import "./ChatBackground.css";
 
-export function SparklesLine() {
+/** Moving stars and the "AI" lettering behind the chat. Memoized: typing must not re-render the particles. */
+export const ChatBackground = memo(function ChatBackground() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
       {/* Main stars */}
@@ -46,4 +47,4 @@ export function SparklesLine() {
       </div>
     </div>
   );
-}
+});

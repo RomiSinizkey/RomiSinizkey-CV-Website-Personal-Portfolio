@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import "./UnderConstructionOverlay.css";
 
 const WORDS = ["UNDER", "CONSTRUCTION"];
 const ANIMATION_DURATION = 2100; // ms
@@ -17,7 +18,7 @@ function CubeLetter({ letter, index, animate }: { letter: string; index: number;
         animationDelay: animate ? `${delay}s` : undefined,
       }}
     >
-      <div className="face face-front" style={!animate ? { backgroundColor: "#00cc44", color: "#fff" } : {}}>{letter}</div>
+      <div className="face face-front">{letter}</div>
       <div className="face face-back" />
       <div className="face face-right" />
       <div className="face face-left" />
@@ -27,7 +28,7 @@ function CubeLetter({ letter, index, animate }: { letter: string; index: number;
   );
 }
 
-export default function UnderConstructionOverlay() {
+export function UnderConstructionOverlay() {
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
@@ -39,98 +40,8 @@ export default function UnderConstructionOverlay() {
     <div
       className="under-construction-overlay"
       aria-hidden="true"
-      // zIndex sits just below the navbar (99999) and ASK AI (2147483642+), so it blocks page content
-      // but never the navigation or the assistant.
-      style={{ background: "rgba(0,0,0,0.55)", position: "fixed", inset: 0, zIndex: 99998, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+      style={{ "--longest-word": MAX_LETTERS } as CSSProperties}
     >
-      <style>{`
-        .wrapper-uc-vertical {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-        }
-        .wrapper-grid {
-          --animation-duration: 2.1s;
-          --cube-color: #0000;
-          --highlight-color: #00cc44;
-          /* 48px cubes on wide screens; on phones they get smaller so the longest word fits with 16px side margins
-             (+1 cube of room for the 3D pop-out animation). Font size keeps the original ratio (1.8em = 28.8px on 48px). */
-          --cube-width: min(48px, calc((100vw - 32px) / ${MAX_LETTERS + 1}));
-          --cube-height: var(--cube-width);
-          --font-size: calc(var(--cube-width) * 0.6);
-          position: relative;
-          inset: 0;
-          display: grid;
-          grid-template-columns: unset;
-          grid-template-rows: auto;
-          grid-gap: 0;
-          width: fit-content;
-          height: var(--cube-height);
-          perspective: 350px;
-          font-family: "Poppins", sans-serif;
-          font-size: var(--font-size);
-          font-weight: 800;
-          color: transparent;
-        }
-        .cube {
-          position: relative;
-          transform-style: preserve-3d;
-          animation: translate-z var(--animation-duration) ease-in-out infinite;
-        }
-        .cube.static {
-          animation: none !important;
-        }
-        .face {
-          position: absolute;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: var(--cube-width);
-          height: var(--cube-height);
-          background-color: var(--cube-color);
-        }
-        .face-left,
-        .face-right,
-        .face-back,
-        .face-front {
-          box-shadow:
-            inset 0 0 2px 1px #0001,
-            inset 0 0 12px 1px #fff1;
-        }
-        .face-front {
-          transform: rotateY(0deg) translateZ(calc(var(--cube-width) / 2));
-        }
-        .face-back {
-          transform: rotateY(180deg) translateZ(calc(var(--cube-width) / 2));
-          opacity: 0.6;
-        }
-        .face-left {
-          transform: rotateY(-90deg) translateZ(calc(var(--cube-width) / 2));
-          opacity: 0.6;
-        }
-        .face-right {
-          transform: rotateY(90deg) translateZ(calc(var(--cube-width) / 2));
-          opacity: 0.6;
-        }
-        .face-top {
-          height: var(--cube-width);
-          transform: rotateX(90deg) translateZ(calc(var(--cube-width) / 2));
-          opacity: 0.8;
-        }
-        .face-bottom {
-          height: var(--cube-width);
-          transform: rotateX(-90deg) translateZ(calc(var(--cube-height) - var(--cube-width) * 0.5));
-          opacity: 0.8;
-        }
-        @keyframes translate-z {
-          0%, 40%, 100% {
-            transform: translateZ(-2px);
-          }
-          30% {
-            transform: translateZ(16px) translateY(-1px);
-          }
-        }
-      `}</style>
       <div className="wrapper-uc-vertical">
         {WORDS.map((word, rowIdx) => (
           <div

@@ -1,23 +1,32 @@
-
-
+import { useLayoutEffect, useState } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
+import { AIAssistantWidget } from "@/components/assistant/AIAssistantWidget";
+import { LuminousCursor } from "@/components/effects/LuminousCursor";
+import { ScrollProgressBar } from "@/components/effects/ScrollProgressBar";
+import { ScrollReactiveBackground } from "@/components/effects/ScrollReactiveBackground";
+import { UnderConstructionOverlay } from "@/components/effects/UnderConstructionOverlay";
+import { isUnderConstruction, sectionForPath } from "@/data/navigation";
+import { TopNavbar } from "./navbar/TopNavbar";
 import "./RootLayout.css";
-import { Outlet, useLocation } from "react-router-dom";
-import AIAssistantWidget from "@/components/assistant/AIAssistantWidget";
-import ScrollReactiveBackground from "@/components/effects/ScrollReactiveBackground";
-import TopNavbar from "./TopNavbar";
-import LuminousCursor from "@/components/effects/LuminousCursor";
-import ScrollProgressBar from "@/components/effects/ScrollProgressBar";
-import UnderConstructionOverlay from "@/components/effects/UnderConstructionOverlay";
 
 interface Props {
   ready?: boolean;
 }
 
-export default function RootLayout({ ready = false }: Props) {
+export function RootLayout({ ready = false }: Props) {
   const location = useLocation();
+  const navigationType = useNavigationType();
+  // The history entry the site was loaded or refreshed on (HomePage uses it to tell a refresh from back/forward).
+  const [initialKey] = useState(location.key);
   const isHome = location.pathname === "/";
-  const isHomeOrAbout = isHome || location.pathname === "/about";
-  const shouldShowOverlay = !isHomeOrAbout && import.meta.env.PROD;
+  const shouldShowOverlay = isUnderConstruction(sectionForPath(location.pathname));
+
+  // Open new pages at the top. Back/forward/refresh ("POP") are left to the browser, and
+  // links to a home-page section are scrolled by HomePage. "instant" overrides the global smooth scrolling.
+  useLayoutEffect(() => {
+    if (navigationType === "POP" || location.state?.scrollTo) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [location, navigationType]);
 
   return (
     <div className="root-layout">
@@ -36,7 +45,7 @@ export default function RootLayout({ ready = false }: Props) {
         <AIAssistantWidget ready={ready} />
         {/* inert while the overlay covers this page (same condition), so its hidden content cannot be focused or clicked. */}
         <main id="main-content" inert={shouldShowOverlay}>
-          <Outlet context={{ ready }} />
+          <Outlet context={{ ready, isInitialEntry: location.key === initialKey }} />
         </main>
       </div>
     </div>
