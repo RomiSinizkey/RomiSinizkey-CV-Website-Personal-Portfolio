@@ -30,17 +30,9 @@ export function useActiveSection() {
     });
     if (sections.length === 0) return;
 
-    const setFromScroll = (name: SectionName) => {
-      const held = heldRef.current;
-      if (held && performance.now() < held.until) {
-        if (name === held.name) heldRef.current = null;
-        return;
-      }
-      heldRef.current = null;
-      setSectionInView(name);
-    };
-
-    const setClosestSection = () => {
+    // The only rule for "in view". A second one, such as an IntersectionObserver, would disagree with it
+    // between sections and make the highlight jump back and forth.
+    const updateSectionInView = () => {
       const targetY = window.scrollY + window.innerHeight * 0.35;
       let closest = sections[0].name;
       let bestDistance = Number.POSITIVE_INFINITY;
@@ -53,27 +45,19 @@ export function useActiveSection() {
         }
       });
 
-      setFromScroll(closest);
+      const held = heldRef.current;
+      if (held && closest !== held.name && performance.now() < held.until) return;
+      heldRef.current = null;
+      setSectionInView(closest);
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const mostVisible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
-        const section = sections.find(({ element }) => element === mostVisible?.target);
-        if (section) setFromScroll(section.name);
-      },
-      { rootMargin: "-30% 0px -50% 0px", threshold: [0.1, 0.25, 0.5, 0.75] }
-    );
-
-    sections.forEach(({ element }) => observer.observe(element));
-    setClosestSection();
-    window.addEventListener("scroll", setClosestSection, { passive: true });
+    updateSectionInView();
+    window.addEventListener("scroll", updateSectionInView, { passive: true });
+    window.addEventListener("resize", updateSectionInView);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", setClosestSection);
+      window.removeEventListener("scroll", updateSectionInView);
+      window.removeEventListener("resize", updateSectionInView);
     };
   }, [pathname]);
 

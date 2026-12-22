@@ -101,3 +101,17 @@ export async function clickNavItem(page: Page, name: string, isMobile: boolean) 
   }
   await nav.getByRole("link", { name }).click();
 }
+
+/** Starts recording which section the navbar highlights. Returns a function that reads the changes so far, in order. */
+export async function recordHighlights(page: Page) {
+  await page.evaluate(() => {
+    const changes: string[] = [];
+    Object.assign(window, { highlightChanges: changes });
+    new MutationObserver(() => {
+      const href = document.querySelector("nav a[aria-current]")?.getAttribute("href") ?? "none";
+      const current = href.replace("#", "").replace("-section", "");
+      if (current !== changes.at(-1)) changes.push(current);
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+  });
+  return () => page.evaluate(() => (window as unknown as { highlightChanges: string[] }).highlightChanges);
+}
