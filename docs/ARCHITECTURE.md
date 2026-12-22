@@ -24,11 +24,12 @@ Three ideas explain most of the code:
 .
 ├── .github/workflows/ci.yml       Checks on pull requests and pushes to main
 ├── README.md
-├── index.html                     Page shell, SEO tags, structured data
+├── index.html                     Page shell and fixed SEO tags
 ├── package.json, package-lock.json
-├── vite.config.ts                 Build, "@" alias, GitHub Pages base path
+├── vite.config.ts                 Build, "@" alias, GitHub Pages base path, metadata from the profile
 ├── vitest.config.ts               Unit test settings
-├── playwright.config.ts           Browser test settings
+├── playwright.config.ts           Browser test settings (Chromium)
+├── playwright.all-browsers.config.ts   Adds Firefox and WebKit
 ├── postcss.config.js              Tailwind and Autoprefixer
 ├── eslint.config.js
 ├── tsconfig.json                  Combines the three below
@@ -43,17 +44,19 @@ Three ideas explain most of the code:
 │   ├── favicon.svg, og-image.png
 │   └── images/portrait.jpg
 ├── tests/
-│   ├── unit/detectIntent.test.ts
+│   ├── unit/detectIntent.test.ts, metadata.test.ts
 │   └── e2e/
 │       ├── helpers.ts
 │       ├── routes.spec.ts
 │       ├── navigation.spec.ts
-│       └── assistant.spec.ts
+│       ├── assistant.spec.ts
+│       └── reduced-motion.spec.ts
 └── src/
     ├── main.tsx
     ├── App.tsx
     ├── data/
     │   ├── profile.ts
+    │   ├── metadata.ts
     │   └── navigation.ts
     ├── pages/
     │   ├── HomePage.tsx
@@ -80,7 +83,7 @@ Three ideas explain most of the code:
     │   │   ├── ChatBackground.tsx / .css
     │   │   ├── ParticlesBackground.tsx
     │   │   ├── aiIntents.ts, detectIntent.ts
-    │   │   └── useConversation.ts, useIntentAction.ts
+    │   │   └── useConversation.ts, useIntentAction.ts, useModalDialog.ts
     │   ├── effects/
     │   │   ├── LogoLoader.tsx / .css
     │   │   ├── LuminousCursor.tsx / .css
@@ -91,9 +94,11 @@ Three ideas explain most of the code:
     │       └── NameLogo, HeroTitle, QuickLinks (.tsx / .css each)
     ├── hooks/
     │   ├── useActiveSection.ts
-    │   └── useDismissableMenu.ts
+    │   ├── useDismissableMenu.ts
+    │   └── useReducedMotion.ts
     ├── lib/
     │   ├── cn.ts
+    │   ├── publicFile.ts
     │   └── scrollToSection.ts
     └── styles/
         ├── global.css
@@ -108,6 +113,7 @@ Three ideas explain most of the code:
 | `App.tsx` | Shows the intro, maps addresses to pages, sends unknown addresses to Home |
 | **data/** | |
 | `profile.ts` | All personal and professional content, with its types |
+| `metadata.ts` | Page titles, link previews and structured data, made from the profile |
 | `navigation.ts` | The list of sections, and small functions that read it |
 | **pages/** | |
 | `HomePage.tsx` | Hero and all sections; scrolls to linked sections; shows the overlay |
@@ -119,15 +125,17 @@ Three ideas explain most of the code:
 | `EducationSection.tsx`, `ExperienceSection.tsx` | Pass profile data to `TimelineSection` |
 | `SkillsSection.tsx`, `LanguagesSection.tsx` | Home page only |
 | **layout/** | |
-| `RootLayout.tsx` | Background, cursor, progress bar, navbar, assistant and overlay around each page; opens new pages at the top |
+| `RootLayout.tsx` | Background, cursor, progress bar, navbar, assistant and overlay around each page; opens new pages at the top; sets the tab title |
 | `navbar/TopNavbar.tsx` | Decides what a navigation click does |
 | `navbar/DesktopNav.tsx`, `navbar/MobileNav.tsx` | The bar with its "More" menu, and the phone menu |
 | `navbar/SectionLink.tsx`, `navbar/NavIcon.tsx` | One link, and the icons |
 | **hooks/** | |
 | `useActiveSection.ts` | Which section the navbar highlights |
 | `useDismissableMenu.ts` | Opening, closing and keyboard focus of a menu |
+| `useReducedMotion.ts` | Whether the visitor asked their device for less motion |
 | **lib/** | |
 | `scrollToSection.ts` | Smooth scroll that keeps the heading below the navbar |
+| `publicFile.ts` | Address of a file in `public/` |
 | `cn.ts` | Joins CSS class names |
 | **components/effects/** | |
 | `LogoLoader.tsx` | Intro animation, once per browser tab |
@@ -145,7 +153,9 @@ The assistant's files are described in [section 7](#7-assistant).
 3. When the intro ends, `App` sets `ready`. The page becomes visible and the assistant button appears.
 4. `RootLayout` stays in place while visitors move between pages; only the page inside it changes.
 
-The intro is skipped if it already played in this tab, and shortened when the visitor prefers reduced motion.
+The intro is skipped if it already played in this tab, or when the visitor prefers reduced motion.
+
+The background draws nothing while the intro hides the page, so the intro runs smoothly.
 
 ## 5. Routing and navigation
 
@@ -161,6 +171,11 @@ The intro is skipped if it already played in this tab, and shortened when the vi
 | Anything else | Top of Home |
 
 `App` builds the routes from `navigation.ts`.
+
+**What this means for search engines.** They ignore everything after `#`, so they see one page: Home. The other pages cannot
+have their own search result, description or link preview, and sharing any of them shows the Home preview. Their tab
+titles only help visitors. A sitemap would not help, since it could list one address. Changing this would need
+real addresses (`/about`), and so a different router setup and a prepared HTML file for each page.
 
 ### Section list
 
@@ -252,6 +267,16 @@ message → useConversation → detectIntent → reply from aiIntents → useInt
 
 Only whole words count, with an optional plural "s", so "top" does not match "laptop".
 
+**Star effect.** The particle library is about 43 kB compressed, so `ChatBackground` downloads it when the chat is first
+opened. `vite.config.ts` keeps it in a file of its own. If the download fails, the chat works without stars.
+
+**Accessibility.** The chat is a modal dialog:
+
+- Opening it moves focus to the input. On touch screens focus goes to the messages, so the keyboard does not cover the chat.
+- Tab stays inside, Escape closes it, and closing returns focus to the "ASK AI" button.
+- The message list has `role="log"`, so screen readers announce new messages.
+- The input is never disabled, not even while the assistant replies. Safari drops the focus when it is.
+
 ## 8. Data and state
 
 - **Content** is imported directly from `profile.ts`. Components do not keep copies of it.
@@ -260,7 +285,12 @@ Only whole words count, with an optional plural "s", so "top" does not match "la
   tell a refresh from Back or Forward.
 - **Stored in the browser:** one `sessionStorage` entry that remembers the intro was seen.
 
-`index.html` cannot import `profile.ts`, so its title, descriptions and skills list are **separate copies**.
+**Metadata.** During the build, `vite.config.ts` adds the tags from `metadata.ts` to `index.html`. Search engines and link
+previews therefore see the title, descriptions and structured data without running JavaScript. They are public, so
+the email address and phone number must stay out of them; a unit test checks this.
+
+`profile.ts` and `metadata.ts` also run outside the browser, during the build. They cannot use `import.meta.env`
+or the `@/` alias.
 
 ## 9. Styling
 
@@ -279,8 +309,14 @@ Only whole words count, with an optional plural "s", so "top" does not match "la
   `button`, and the color on `a`. These rules override Tailwind, so `mb-2` on a `p` has no effect. Use a `div`,
   or `gap` on the parent.
 - **Tailwind looks for class names in `src/` only.** Text in docs and tests never affects the site.
-- **The orange `#f97316` is written directly in several files.** It is not a token.
-- **Navbar breakpoint:** 640px, repeated in `DesktopNav` and `MobileNav` (`.tsx` and `.css`).
+- **The orange is `--brand`**, and `rgb(var(--brand-rgb) / 0.5)` when see-through. Two places cannot use it: the image in
+  `DesktopNav.css` (`%23f97316`), and Tailwind's own `orange-*` classes, which are slightly different colors.
+- **Navbar breakpoint:** 640px, repeated in `DesktopNav` and `MobileNav` (`.tsx` and `.css`), because CSS variables do not
+  work in media queries.
+- **Reduced motion:** `global.css` stops every CSS animation and `MotionConfig` in `App` handles framer-motion. Anything that
+  moves through JavaScript must check `useReducedMotion`.
+- **Fonts:** only Geist is downloaded, for the intro. Inter, Poppins and Montserrat are named but not included, so the rest
+  of the site uses the visitor's system font.
 
 **Layers, from back to front:** background, page, progress bar (80), overlay (99998), navbar (99999), assistant.
 The intro covers the page while it plays because the rest is hidden.
@@ -289,11 +325,16 @@ The intro covers the page while it plays because the rest is hidden.
 
 | Suite | Checks | Command |
 |---|---|---|
-| Unit, Vitest | 68 assistant phrases | `npm test` |
-| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant | `npm run test:e2e` |
+| Unit, Vitest | 68 assistant phrases; page metadata | `npm test` |
+| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant, reduced motion | `npm run test:e2e` |
+| The same in Firefox and WebKit too | | `npm run test:e2e:all` |
 
 Browser tests run on the **production build**, under the real GitHub Pages path, at desktop (1280×800) and phone
 (375×667) size. Any browser error or warning fails the test. Port 4173 must be free.
+
+WebKit is Safari's engine. The two extra browsers need `npx playwright install firefox webkit` once, and CI does not run them.
+Playwright's Firefox cannot emulate a phone, only its screen size and touch, so tests use `isPhone` from `helpers.ts`
+instead of Playwright's `isMobile`.
 
 `tests/e2e/helpers.ts` has the shared actions, such as `open`, `clickNavItem`, `askAssistant` and `expectAtSection`.
 
@@ -302,7 +343,7 @@ Browser tests run on the **production build**, under the real GitHub Pages path,
 - `npm run build` type-checks, then creates `dist/`. Libraries go in separate files, so browsers can cache them.
 - `npm run deploy` builds, then publishes `dist/` to the `gh-pages` branch.
 - The production base path, `/RomiSinizkey-CV-Website-Personal-Portfolio/`, is set in `vite.config.ts`. Renaming the
-  repository means changing it there, in `playwright.config.ts`, and in the full addresses in `index.html`
+  repository means changing it there, in `playwright.config.ts`, and in the full addresses in `index.html`, `metadata.ts`
   and `package.json`.
 - CI runs type check, lint, unit tests, build and browser tests. **It never deploys.**
 - `vercel.json` would only matter on Vercel, which would also need the base path set to `/`.
@@ -352,8 +393,8 @@ It appears on the home page and the Projects page.
 
 ### Update personal information
 
-1. Edit `src/data/profile.ts`.
-2. If the name, role or description changed, also update the title, descriptions and structured data in `index.html`.
+Edit `src/data/profile.ts`. The page title, link previews and structured data follow from it; `shortDescription` is the
+sentence shown in search results. The picture in link previews, `public/og-image.png`, is separate.
 
 ### Update professional experience
 
@@ -362,8 +403,7 @@ Edit `experience` in `src/data/profile.ts`, newest first. The first entry also a
 
 ### Add a technical skill
 
-1. Add it to a group in `skills` in `src/data/profile.ts`.
-2. Add it to `knowsAbout` in `index.html`.
+Add it to a group in `skills` in `src/data/profile.ts`. It also appears in the structured data for search engines.
 
 Three groups fill one row on desktop; a fourth starts a new row.
 
@@ -411,7 +451,7 @@ In `src/components/assistant/aiIntents.ts`:
 ### Change the global theme
 
 - Page background, text and selection colors: tokens at the top of `src/styles/global.css`.
-- Main orange: search `src/` for `f97316` and `orange-`.
+- Main orange: `--brand-rgb` in the same place, then the image in `DesktopNav.css` and Tailwind's `orange-` classes.
 - Home page cards and pills: `src/styles/sections.css`.
 
 Then check the site at phone and desktop size.
