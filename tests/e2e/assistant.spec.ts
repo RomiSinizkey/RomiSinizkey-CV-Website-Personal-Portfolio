@@ -42,7 +42,7 @@ test("answers a question it does not recognize, stays open, and starts fresh whe
   await expect(reply).toBeHidden();
 });
 
-test("works with the keyboard alone: Tab stays inside and closing returns to the button", async ({ page, isMobile }) => {
+test("works with the keyboard alone: Tab stays inside and closing returns to the button", async ({ page, isPhone }) => {
   await open(page, "#/");
   const launcher = page.getByRole("button", { name: "Ask AI assistant" });
   const dialog = page.getByRole("dialog", { name: "AI Assistant" });
@@ -52,7 +52,7 @@ test("works with the keyboard alone: Tab stays inside and closing returns to the
   await launcher.focus();
   await page.keyboard.press("Enter");
   // Touch screens start at the messages, so the on-screen keyboard does not cover the chat.
-  await expect(isMobile ? dialog.getByRole("log") : input).toBeFocused();
+  await expect(isPhone ? dialog.getByRole("log") : input).toBeFocused();
 
   await input.focus();
   await page.keyboard.press("Tab"); // the send button is disabled, so the input is last
@@ -92,8 +92,8 @@ test("announces messages, shows typing dots, and can be closed while replying", 
   await expect(dialog).toBeHidden();
 });
 
-test("one tap reaches the input and the send button on a phone", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "about touch screens");
+test("one tap reaches the input and the send button on a phone", async ({ page, isPhone }) => {
+  test.skip(!isPhone, "about touch screens");
   await open(page, "#/");
   await page.getByRole("button", { name: "Ask AI assistant" }).tap();
   const input = page.getByPlaceholder("Ask something...");

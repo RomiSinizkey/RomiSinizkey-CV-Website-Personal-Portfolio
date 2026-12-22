@@ -30,7 +30,7 @@ test("the Under Construction letters are in place from the start", async ({ page
   await expectStill(page);
 });
 
-test("navigation jumps to a section instead of scrolling there", async ({ page, isMobile }) => {
+test("navigation jumps to a section instead of scrolling there", async ({ page, isPhone }) => {
   await open(page, "#/");
   const positions = () => page.evaluate(() => (window as unknown as { positions: number[] }).positions);
   await page.evaluate(() => {
@@ -38,7 +38,7 @@ test("navigation jumps to a section instead of scrolling there", async ({ page, 
     Object.assign(window, { positions: seen });
     addEventListener("scroll", () => seen.push(Math.round(scrollY)));
   });
-  await clickNavItem(page, "Languages", isMobile);
+  await clickNavItem(page, "Languages", isPhone);
   await expect.poll(positions).toHaveLength(1);
   await page.waitForTimeout(300);
   expect(await positions()).toHaveLength(1);

@@ -8,9 +8,12 @@ type Options = {
 };
 
 /** Playwright's test, plus: the intro is skipped by default, and any console error or warning fails the test. */
-export const test = base.extend<Options & { checkConsole: void }>({
+export const test = base.extend<Options & { isPhone: boolean; checkConsole: void }>({
   skipIntro: [true, { option: true }],
   failOnConsoleProblems: [true, { option: true }],
+
+  // The layout with the round menu button. Not Playwright's isMobile, which Firefox does not support.
+  isPhone: async ({ viewport }, run) => run(viewport !== null && viewport.width <= 640),
 
   context: async ({ context, skipIntro }, run) => {
     if (skipIntro) {
@@ -95,9 +98,9 @@ export async function askAssistant(page: Page, question: string) {
 }
 
 /** Clicks a navbar destination, opening the phone menu or the desktop "More" dropdown when needed. */
-export async function clickNavItem(page: Page, name: string, isMobile: boolean) {
+export async function clickNavItem(page: Page, name: string, isPhone: boolean) {
   const nav = page.getByRole("navigation", { name: "Primary" });
-  if (isMobile) {
+  if (isPhone) {
     await page.getByRole("button", { name: "Navigation menu" }).click();
   } else if (["Education", "Skills", "Languages"].includes(name)) {
     await nav.getByRole("button", { name: /^More/ }).click();
