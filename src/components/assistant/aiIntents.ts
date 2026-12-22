@@ -1,4 +1,5 @@
-import { profile } from "@/data/profile";
+import type { PageName, SectionName } from "@/data/navigation";
+import { profile, socialLink } from "@/data/profile";
 
 export type AiIntentKey =
   | "home"
@@ -12,24 +13,36 @@ export type AiIntentKey =
   | "contact"
   | "github";
 
-export const AI_INTENTS: Record<
-  AiIntentKey,
-  {
-    label: string;
-    /** Lowercase words or phrases without punctuation; see detectIntent for how they are matched. */
-    keywords: string[];
-    /** Vague words, used only when no regular keyword matches. */
-    fallbackKeywords?: string[];
-    /** Match only when they are the whole message. */
-    exactKeywords?: string[];
-    reply: string;
-    action:
-      | { type: "route"; route: string; anchorId?: string }
-      | { type: "external"; href: string };
-  }
-> = {
+type IntentAction =
+  | { type: "scrollToSection"; section: SectionName }
+  | { type: "openPage"; page: PageName }
+  | { type: "openLink"; href: string };
+
+interface AiIntent {
+  /** Lowercase words or phrases without punctuation; see detectIntent for how they are matched. */
+  keywords: string[];
+  /** Vague words, used only when no regular keyword matches. */
+  fallbackKeywords?: string[];
+  /** Match only when they are the whole message. */
+  exactKeywords?: string[];
+  reply: string;
+  action: IntentAction;
+}
+
+// The contact links (Contact / Resume / LinkedIn / GitHub) are under the hero title.
+const showContactLinks = {
+  reply: "Here’s the contact area.",
+  action: { type: "scrollToSection", section: "home" },
+} satisfies Partial<AiIntent>;
+
+/** An external link, or the contact links when the profile does not have it. */
+function openLink(href: string | undefined, reply: string): Pick<AiIntent, "reply" | "action"> {
+  return href ? { reply, action: { type: "openLink", href } } : showContactLinks;
+}
+
+/** What the assistant understands, how it answers and where it takes the visitor. */
+export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
   home: {
-    label: "Home",
     keywords: [
       "home",
       "go home",
@@ -44,11 +57,10 @@ export const AI_INTENTS: Record<
     ],
     exactKeywords: ["start", "top"],
     reply: "Taking you back to Home.",
-    action: { type: "route", route: "/", anchorId: "home-section" },
+    action: { type: "scrollToSection", section: "home" },
   },
 
   projects: {
-    label: "Projects",
     keywords: [
       "project",
       "projects",
@@ -64,11 +76,10 @@ export const AI_INTENTS: Record<
     ],
     fallbackKeywords: ["work"],
     reply: "Got it — taking you to Projects.",
-    action: { type: "route", route: "/", anchorId: "projects-section" },
+    action: { type: "scrollToSection", section: "projects" },
   },
 
   experience: {
-    label: "Experience",
     keywords: [
       "experience",
       "work experience",
@@ -84,11 +95,10 @@ export const AI_INTENTS: Record<
       "cv experience",
     ],
     reply: "Sure — opening Experience.",
-    action: { type: "route", route: "/experience" },
+    action: { type: "openPage", page: "experience" },
   },
 
   education: {
-    label: "Education",
     keywords: [
       "education",
       "school",
@@ -103,11 +113,10 @@ export const AI_INTENTS: Record<
       "where did you study",
     ],
     reply: "Opening Education.",
-    action: { type: "route", route: "/education" },
+    action: { type: "openPage", page: "education" },
   },
 
   about: {
-    label: "About",
     keywords: [
       "about you",
       "who are you",
@@ -120,11 +129,10 @@ export const AI_INTENTS: Record<
     ],
     fallbackKeywords: ["about", "profile"],
     reply: "Opening About.",
-    action: { type: "route", route: "/about" },
+    action: { type: "openPage", page: "about" },
   },
 
   skills: {
-    label: "Skills",
     keywords: [
       "skills",
       "skill",
@@ -139,11 +147,10 @@ export const AI_INTENTS: Record<
       "programming",
     ],
     reply: "Taking you to Skills.",
-    action: { type: "route", route: "/", anchorId: "skills-section" },
+    action: { type: "scrollToSection", section: "skills" },
   },
 
   languages: {
-    label: "Languages",
     keywords: [
       "language",
       "languages",
@@ -156,20 +163,15 @@ export const AI_INTENTS: Record<
       "how is your hebrew",
     ],
     reply: "Opening Languages.",
-    action: { type: "route", route: "/", anchorId: "languages-section" },
+    action: { type: "scrollToSection", section: "languages" },
   },
 
   resume: {
-    label: "Resume",
     keywords: ["resume", "cv", "c v", "curriculum vitae"],
-    reply: profile.cv ? "Opening the resume in a new tab." : "Here’s the contact area.",
-    action: profile.cv
-      ? { type: "external", href: profile.cv }
-      : { type: "route", route: "/", anchorId: "home-section" },
+    ...openLink(profile.cv, "Opening the resume in a new tab."),
   },
 
   contact: {
-    label: "Contact",
     keywords: [
       "contact",
       "how do i contact",
@@ -186,13 +188,10 @@ export const AI_INTENTS: Record<
       "get in touch",
       "where can i reach you",
     ],
-    reply: "Here’s the contact area.",
-    // Contact links (Contact / Resume / LinkedIn / GitHub) live under the hero title.
-    action: { type: "route", route: "/", anchorId: "home-section" },
+    ...showContactLinks,
   },
 
   github: {
-    label: "GitHub",
     keywords: [
       "github",
       "open github",
@@ -206,7 +205,6 @@ export const AI_INTENTS: Record<
       "code",
       "view code",
     ],
-    reply: "Opening GitHub in a new tab.",
-    action: { type: "external", href: "https://github.com/RomiSinizkey" },
+    ...openLink(socialLink("GitHub"), "Opening GitHub in a new tab."),
   },
 };

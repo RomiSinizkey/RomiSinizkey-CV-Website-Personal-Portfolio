@@ -100,6 +100,9 @@ export const profile: Profile = {
       link: "https://github.com/GTA-Clone/GTA-Clone",
     },
   ]
-
 };
+
+export function socialLink(label: string) {
+  return profile.socials.find((social) => social.label === label)?.href;
+}
  

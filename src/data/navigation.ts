@@ -39,8 +39,12 @@ export function sectionId(name: SectionName) {
   return `${name}-section`;
 }
 
+export function pagePath(name: PageName): string {
+  return sections[name].route;
+}
+
 export function sectionForPath(pathname: string) {
-  return PAGE_NAMES.find((name) => SECTIONS[name].route === pathname);
+  return PAGE_NAMES.find((name) => pagePath(name) === pathname);
 }
 
 /** An unrecognized spelling of an address (such as "/projects/") counts as under construction, to be safe. */

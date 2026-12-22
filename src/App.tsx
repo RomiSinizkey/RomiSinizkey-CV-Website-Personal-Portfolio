@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
-import { PAGE_NAMES, SECTIONS, type PageName } from "@/data/navigation";
+import { PAGE_NAMES, pagePath, type PageName } from "@/data/navigation";
 import RootLayout from "./layout/RootLayout";
 import LogoLoader from "./components/effects/LogoLoader";
 
@@ -37,7 +37,7 @@ export default function App() {
         <Routes>
           <Route element={<RootLayout ready={ready} />}>
             {PAGE_NAMES.map((name) => (
-              <Route key={name} path={SECTIONS[name].route} element={PAGES[name]} />
+              <Route key={name} path={pagePath(name)} element={PAGES[name]} />
             ))}
           </Route>
           <Route path="*" element={<RedirectToHome />} />

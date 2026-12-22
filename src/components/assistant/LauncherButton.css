@@ -1,0 +1,61 @@
+/* The floating "ASK AI" button. */
+
+.aiw-launcher-wrap {
+  position: fixed;
+  top: 30px;
+  right: 20px;
+  z-index: 2147483642;
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.aiw-launcher-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.aiw-launcher-button:hover {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.aiw-launcher-text {
+  display: inline-flex;
+  gap: 0.02em;
+}
+
+.aiw-launcher-letter {
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.aiw-launcher-letter-base {
+  color: rgba(255, 255, 255, 0.55);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
+}
+
+.aiw-launcher-letter-fill {
+  position: absolute;
+  color: #ff8a00;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aiw-launcher-letter.active .aiw-launcher-letter-fill,
+.aiw-launcher-animated:hover .aiw-launcher-letter-fill {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Keyboard focus ring for the launcher (the button has no background, so the radius only shapes the ring). */
+.aiw-launcher-button:focus-visible {
+  border-radius: 10px;
+}

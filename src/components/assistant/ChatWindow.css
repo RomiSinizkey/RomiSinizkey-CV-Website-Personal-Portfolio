@@ -1,71 +1,9 @@
-/* =========================================================
-  1) ASK AI LAUNCHER BUTTON
-  Styles for the floating "ASK AI" button
-  ========================================================= */
-
-.aiw-launcher-wrap {
-  position: fixed;
-  top: 30px;
-  right: 20px;
-  z-index: 2147483642;
-  display: inline-flex;
-  align-items: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-}
-
-.aiw-launcher-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: transform 220ms ease, filter 220ms ease;
-}
-
-.aiw-launcher-button:hover {
-  transform: translateY(-1px) scale(1.02);
-}
-
-.aiw-launcher-text {
-  display: inline-flex;
-  gap: 0.02em;
-}
-
-.aiw-launcher-letter {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.22rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-}
-
-.aiw-launcher-letter-base {
-  color: rgba(255, 255, 255, 0.55);
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
-}
-
-.aiw-launcher-letter-fill {
-  position: absolute;
-  color: #ff8a00;
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 1.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.aiw-launcher-letter.active .aiw-launcher-letter-fill,
-.aiw-launcher-animated:hover .aiw-launcher-letter-fill {
-  clip-path: inset(0 0 0 0);
-}
-
-
-/* =========================================================
-  2) CHAT WINDOW SHELL
-  Main container of the chat UI
-  ========================================================= */
+/* CHAT WINDOW SHELL: Main container of the chat UI */
 
 .aiw-shell {
   position: relative;
+  width: min(390px, calc(100vw - 20px));
+  height: 470px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -110,10 +48,7 @@
   z-index: 2;
 }
 
-/* =========================================================
-  3) TOP BAR
-  Header area (AI Assistant + close button)
-  ========================================================= */
+/* TOP BAR: Header area (AI Assistant + close button) */
 
 .aiw-topbar {
   display: flex;
@@ -132,11 +67,7 @@
   cursor: pointer;
 }
 
-
-/* =========================================================
-  4) MESSAGES AREA
-  Scrollable chat messages
-  ========================================================= */
+/* MESSAGES AREA: Scrollable chat messages */
 
 .aiw-main {
   display: flex;
@@ -215,11 +146,7 @@
   color: black;
 }
 
-
-/* =========================================================
-  5) SCROLL TO BOTTOM BUTTON
-  Positioned at top-right of chat
-  ========================================================= */
+/* SCROLL TO BOTTOM BUTTON: Positioned at top-right of chat */
 
 .aiw-scroll-bottom-btn {
   position: absolute;
@@ -242,11 +169,7 @@
   cursor: pointer;
 }
 
-
-/* =========================================================
-  6) INPUT AREA
-  Message input + send button
-  ========================================================= */
+/* INPUT AREA: Message input + send button */
 
 .aiw-input-bar {
   position: absolute;
@@ -367,51 +290,7 @@
   transition: opacity 0.25s;
 }
 
-
-/* =========================================================
-  7) AI TEXT ANIMATION
-  One letter fills at a time
-  ========================================================= */
-
-.ai-fill-text {
-  display: inline-flex;
-  gap: 0.08em;
-  font-size: 2.2rem;
-  font-weight: 900;
-}
-
-.ai-fill-letter {
-  position: relative;
-  color: transparent;
-  -webkit-text-stroke: 1px white;
-}
-
-.ai-fill-letter::before {
-  content: attr(data-letter);
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #fff, #7dd3fc, #818cf8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  clip-path: inset(100% 0 0 0);
-  animation: fill 8s infinite;
-}
-
-.ai-fill-letter:nth-child(2)::before {
-  animation-delay: 4s;
-}
-
-@keyframes fill {
-  0% { clip-path: inset(100% 0 0 0); }
-  40% { clip-path: inset(0 0 0 0); }
-  60% { clip-path: inset(0 0 0 0); }
-  100% { clip-path: inset(100% 0 0 0); }
-}
-
-
-/* =========================================================
-  8) MOBILE ADJUSTMENTS
-  ========================================================= */
+/* MOBILE ADJUSTMENTS */
 
 @media (max-width: 640px) {
   .aiw-shell {
@@ -421,11 +300,6 @@
   .aiw-input-bar {
     bottom: 8px;
   }
-}
-
-/* Keyboard focus ring for the launcher (the button has no background, so the radius only shapes the ring). */
-.aiw-launcher-button:focus-visible {
-  border-radius: 10px;
 }
 
 .aiw-textarea::placeholder {

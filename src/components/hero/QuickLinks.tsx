@@ -1,6 +1,6 @@
 import { Github, Linkedin, Mail, FileText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { profile } from "@/data/profile";
+import { profile, socialLink } from "@/data/profile";
 import "./QuickLinks.css";
 
 type QuickLink = {
@@ -11,8 +11,8 @@ type QuickLink = {
 };
 
 export default function QuickLinks() {
-  const github = profile.socials.find((s) => s.label.toLowerCase().includes("github"))?.href;
-  const linkedin = profile.socials.find((s) => s.label.toLowerCase().includes("linkedin"))?.href;
+  const github = socialLink("GitHub");
+  const linkedin = socialLink("LinkedIn");
 
   // Resume is the primary action, so it comes first and gets the solid orange style.
   const links: QuickLink[] = [
