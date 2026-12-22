@@ -5,7 +5,7 @@ import { loadSlim } from "@tsparticles/slim";
 import { motion, useAnimation } from "framer-motion";
 import { cn } from "@/lib/cn";
 
-type ParticlesProps = {
+export type ParticlesProps = {
   id?: string;
   className?: string;
   background?: string;

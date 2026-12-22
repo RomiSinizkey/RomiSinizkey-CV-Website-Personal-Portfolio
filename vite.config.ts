@@ -15,6 +15,11 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
 
+          // First, because "@tsparticles/react" also contains "react". Only the assistant's lazy chunk uses it.
+          if (id.includes("@tsparticles")) {
+            return "particles-vendor";
+          }
+
           if (id.includes("react-router-dom") || id.includes("react-router")) {
             return "router-vendor";
           }

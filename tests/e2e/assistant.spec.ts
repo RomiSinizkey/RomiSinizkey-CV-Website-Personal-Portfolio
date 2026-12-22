@@ -112,3 +112,33 @@ test("closes with a click outside", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("button", { name: "Ask AI assistant" })).toBeFocused();
 });
+
+test("downloads its star effect once, only when first opened", async ({ page }) => {
+  const downloads: string[] = [];
+  page.on("request", (request) => {
+    if (/particles/i.test(request.url())) downloads.push(request.url());
+  });
+  await open(page, "#/");
+  expect(downloads).toEqual([]);
+
+  const dialog = page.getByRole("dialog");
+  for (let visit = 0; visit < 2; visit++) {
+    await page.getByRole("button", { name: "Ask AI assistant" }).click();
+    await expect(dialog.locator("canvas")).toHaveCount(2);
+    await dialog.getByRole("button", { name: "Close chat" }).click();
+    await expect(dialog).toBeHidden();
+  }
+  expect(downloads.length).toBeGreaterThan(0);
+  expect(new Set(downloads).size, "every file is downloaded once").toBe(downloads.length);
+});
+
+test.describe("when the star effect cannot be downloaded", () => {
+  test.use({ failOnConsoleProblems: false });
+
+  test("the assistant still works", async ({ page }) => {
+    await page.route(/particles/i, (route) => route.abort());
+    await open(page, "#/");
+    await askAssistant(page, "what is the weather");
+    await expect(page.getByText('I understood: "what is the weather"')).toBeVisible();
+  });
+});

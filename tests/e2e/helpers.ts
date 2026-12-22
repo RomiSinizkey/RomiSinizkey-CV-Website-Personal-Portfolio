@@ -3,11 +3,14 @@ import { expect, test as base, type Page } from "@playwright/test";
 type Options = {
   /** Skip the intro animation, as on a second visit in the same tab. */
   skipIntro: boolean;
+  /** Fail the test on any console error or warning. Turn off only for tests that cause one on purpose. */
+  failOnConsoleProblems: boolean;
 };
 
 /** Playwright's test, plus: the intro is skipped by default, and any console error or warning fails the test. */
-export const test = base.extend<Options & { failOnConsoleProblems: void }>({
+export const test = base.extend<Options & { checkConsole: void }>({
   skipIntro: [true, { option: true }],
+  failOnConsoleProblems: [true, { option: true }],
 
   context: async ({ context, skipIntro }, run) => {
     if (skipIntro) {
@@ -19,15 +22,15 @@ export const test = base.extend<Options & { failOnConsoleProblems: void }>({
     await run(context);
   },
 
-  failOnConsoleProblems: [
-    async ({ page }, run) => {
+  checkConsole: [
+    async ({ page, failOnConsoleProblems }, run) => {
       const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(error.message));
       page.on("console", (message) => {
         if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
       });
       await run();
-      expect(problems, "console errors and warnings").toEqual([]);
+      if (failOnConsoleProblems) expect(problems, "console errors and warnings").toEqual([]);
     },
     { auto: true },
   ],
