@@ -1,0 +1,10 @@
+# Project reports
+
+History of the 2026 clean-up, in order. Each report describes the repository as it was at that time, so file paths
+and structures in older reports may no longer match. For the current structure, see the main README.
+
+1. [Project audit](PROJECT_AUDIT.md)
+2. [Phase 1: bug fixes](PHASE_1_REPORT.md)
+3. [Phase 3: dependencies, tests and CI](PHASE_3_ENGINEERING_REPORT.md)
+
+Phase 2 was a review of the site's content and has no engineering report.

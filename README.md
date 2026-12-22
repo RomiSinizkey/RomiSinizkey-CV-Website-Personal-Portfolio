@@ -76,6 +76,8 @@ src/
   lib/                   Helpers: cn() class merger, motion presets, scrollToSection()
   styles/brand.css       Global background texture + text selection color
 
+docs/reports/            Project history: audit and phase reports
+
 tests/
   unit/                  Assistant keyword matching (Vitest)
   e2e/                   Routes, navigation, scrolling and the assistant (Playwright)
