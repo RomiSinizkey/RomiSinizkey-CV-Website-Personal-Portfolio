@@ -95,7 +95,7 @@ function PageCard({ project, index }: { project: ProjectItem; index: number }) {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            onClick={() => window.open(project.link, "_blank")}
+            onClick={() => window.open(project.link, "_blank", "noopener,noreferrer")}
             className="mt-2 w-full rounded-lg bg-[#F97316] px-4 py-2 text-base font-medium text-[#0B1020] transition-all duration-200 hover:bg-[#FB923C] active:bg-[#EA580C]"
           >
             View on GitHub →
