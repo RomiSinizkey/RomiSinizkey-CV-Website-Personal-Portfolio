@@ -3,7 +3,9 @@ import { defineConfig } from "@playwright/test";
 // The tests run against the production build in dist/, served under the GitHub Pages base path.
 // "npm run test:e2e" builds it first and runs Chromium; "npm run test:e2e:all" runs every browser.
 const PORT = 4173;
-const url = `http://localhost:${PORT}/RomiSinizkey-CV-Website-Personal-Portfolio/`;
+// An address, not "localhost", which can also mean ::1, where the server would not be listening.
+const HOST = "127.0.0.1";
+const url = `http://${HOST}:${PORT}/RomiSinizkey-CV-Website-Personal-Portfolio/`;
 
 const desktop = { viewport: { width: 1280, height: 800 } };
 const phone = { viewport: { width: 375, height: 667 }, hasTouch: true };
@@ -25,5 +27,5 @@ export default defineConfig({
     { name: "webkit desktop", use: { ...desktop, browserName: "webkit" } },
     { name: "webkit phone", use: { ...phone, browserName: "webkit", isMobile: true } },
   ],
-  webServer: { command: `npm run preview -- --port ${PORT} --strictPort`, url },
+  webServer: { command: `npm run preview -- --host ${HOST} --port ${PORT} --strictPort`, url },
 });
