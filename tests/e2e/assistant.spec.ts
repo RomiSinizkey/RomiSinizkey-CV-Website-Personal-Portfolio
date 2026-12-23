@@ -92,6 +92,17 @@ test("announces messages, shows typing dots, and can be closed while replying", 
   await expect(dialog).toBeHidden();
 });
 
+test("a slow download of the stars causes no browser warning", async ({ page }) => {
+  // Browsers check about 3 seconds after loading whether everything preloaded was used.
+  await page.route("**/ParticlesBackground*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    await route.continue();
+  });
+  await open(page, "#/");
+  await page.getByRole("button", { name: "Ask AI assistant" }).click();
+  await expect(page.getByRole("dialog").locator("canvas")).toHaveCount(2, { timeout: 10_000 });
+});
+
 test("one tap reaches the input and the send button on a phone", async ({ page, isPhone }) => {
   test.skip(!isPhone, "about touch screens");
   await open(page, "#/");
