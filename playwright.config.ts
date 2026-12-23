@@ -24,7 +24,12 @@ export default defineConfig({
     // Playwright's Firefox cannot emulate a phone (isMobile), only its screen size and touch.
     { name: "firefox phone size", use: { ...phone, browserName: "firefox" } },
     // Safari's engine.
-    { name: "webkit desktop", use: { ...desktop, browserName: "webkit" } },
+    {
+      name: "webkit desktop",
+      use: { ...desktop, browserName: "webkit" },
+      // On GitHub's machines it draws only 4 to 9 frames per second, and many tests wait for frames. The default is 30 s.
+      timeout: 60_000,
+    },
     { name: "webkit phone", use: { ...phone, browserName: "webkit", isMobile: true } },
   ],
   webServer: { command: `npm run preview -- --host ${HOST} --port ${PORT} --strictPort`, url },
