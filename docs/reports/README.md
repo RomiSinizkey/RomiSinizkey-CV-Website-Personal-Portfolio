@@ -9,5 +9,6 @@ and structures in older reports may no longer match. For the current structure, 
 4. [Phase 4: restructuring](PHASE_4_RESTRUCTURING_REPORT.md)
 5. [Phase 5: security](PHASE_5_SECURITY_REPORT.md)
 6. [Phase 6: performance and accessibility](PHASE_6_PERFORMANCE_ACCESSIBILITY_REPORT.md)
+7. [Phase 7: final engineering polish](PHASE_7_FINAL_ENGINEERING_REPORT.md)
 
 Phase 2 was a review of the site's content and has no engineering report.

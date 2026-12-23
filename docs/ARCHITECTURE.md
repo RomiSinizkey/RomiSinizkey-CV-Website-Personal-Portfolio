@@ -28,8 +28,7 @@ Three ideas explain most of the code:
 ├── package.json, package-lock.json
 ├── vite.config.ts                 Build, "@" alias, GitHub Pages base path, metadata from the profile
 ├── vitest.config.ts               Unit test settings
-├── playwright.config.ts           Browser test settings (Chromium)
-├── playwright.all-browsers.config.ts   Adds Firefox and WebKit
+├── playwright.config.ts           Browser test settings (Chromium, Firefox, WebKit)
 ├── postcss.config.js              Tailwind and Autoprefixer
 ├── eslint.config.js
 ├── tsconfig.json                  Combines the three below
@@ -50,6 +49,8 @@ Three ideas explain most of the code:
 │       ├── routes.spec.ts
 │       ├── navigation.spec.ts
 │       ├── assistant.spec.ts
+│       ├── intro.spec.ts
+│       ├── accessibility.spec.ts
 │       └── reduced-motion.spec.ts
 └── src/
     ├── main.tsx
@@ -89,6 +90,7 @@ Three ideas explain most of the code:
     │   │   ├── LuminousCursor.tsx / .css
     │   │   ├── ScrollProgressBar.tsx / .css
     │   │   ├── ScrollReactiveBackground.tsx
+    │   │   ├── UnderConstructionNotice.tsx
     │   │   └── UnderConstructionOverlay.tsx / .css
     │   └── hero/
     │       └── NameLogo, HeroTitle, QuickLinks (.tsx / .css each)
@@ -143,17 +145,20 @@ Three ideas explain most of the code:
 | `ScrollReactiveBackground.tsx` | Animated canvas background |
 | `ScrollProgressBar.tsx` | Line at the top showing scroll progress |
 | `UnderConstructionOverlay.tsx` | Covers unfinished sections |
+| `UnderConstructionNotice.tsx` | Says the same to screen readers |
 
 The assistant's files are described in [section 7](#7-assistant).
 
 ## 4. Startup and rendering
 
 1. `index.html` loads `main.tsx`, which renders `App` inside `HashRouter`.
-2. `LogoLoader` plays for about 3 seconds. The page is already rendered behind it but hidden.
+2. `LogoLoader` plays for one second. The page is already rendered behind it but hidden.
 3. When the intro ends, `App` sets `ready`. The page becomes visible and the assistant button appears.
 4. `RootLayout` stays in place while visitors move between pages; only the page inside it changes.
 
-The intro is skipped if it already played in this tab, or when the visitor prefers reduced motion.
+The intro is skipped if it already played in this tab, or when the visitor prefers reduced motion. Its button, a click or
+tap anywhere, Escape, Enter or Space ends it at once. Only a timer decides when it ends, never the animation or a
+download, so the page always appears. Its length is `INTRO_MS` in `LogoLoader.tsx`; the stages are timed in `LogoLoader.css`.
 
 The background draws nothing while the intro hides the page, so the intro runs smoothly.
 
@@ -219,7 +224,7 @@ App
 ├── LogoLoader
 └── RootLayout
     ├── ScrollReactiveBackground
-    ├── UnderConstructionOverlay        on unfinished pages
+    ├── UnderConstructionOverlay        on unfinished pages, with UnderConstructionNotice
     ├── LuminousCursor
     ├── ScrollProgressBar
     ├── TopNavbar
@@ -232,6 +237,7 @@ App
     └── current page
         ├── HomePage
         │   ├── UnderConstructionOverlay    over unfinished sections
+        │   ├── UnderConstructionNotice     before each unfinished section
         │   ├── NameLogo, HeroTitle, QuickLinks
         │   └── all sections (embedded)
         └── or AboutPage, ProjectsPage, EducationPage, ExperiencePage → one section
@@ -326,13 +332,13 @@ The intro covers the page while it plays because the rest is hidden.
 | Suite | Checks | Command |
 |---|---|---|
 | Unit, Vitest | 68 assistant phrases; page metadata | `npm test` |
-| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant, reduced motion | `npm run test:e2e` |
+| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant, intro, accessibility, reduced motion | `npm run test:e2e` |
 | The same in Firefox and WebKit too | | `npm run test:e2e:all` |
 
 Browser tests run on the **production build**, under the real GitHub Pages path, at desktop (1280×800) and phone
 (375×667) size. Any browser error or warning fails the test. Port 4173 must be free.
 
-WebKit is Safari's engine. The two extra browsers need `npx playwright install firefox webkit` once, and CI does not run them.
+WebKit is Safari's engine. The two extra browsers need `npx playwright install firefox webkit` once. CI runs all three.
 Playwright's Firefox cannot emulate a phone, only its screen size and touch, so tests use `isPhone` from `helpers.ts`
 instead of Playwright's `isMobile`.
 
@@ -345,7 +351,8 @@ instead of Playwright's `isMobile`.
 - The production base path, `/RomiSinizkey-CV-Website-Personal-Portfolio/`, is set in `vite.config.ts`. Renaming the
   repository means changing it there, in `playwright.config.ts`, and in the full addresses in `index.html`, `metadata.ts`
   and `package.json`.
-- CI runs type check, lint, unit tests, build and browser tests. **It never deploys.**
+- CI runs type check, lint, unit tests and the build in one job. Then Chromium, Firefox and WebKit test that same build at
+  the same time, each in its own job. Failed tests are not retried. **It never deploys.**
 - `vercel.json` would only matter on Vercel, which would also need the base path set to `/`.
 
 ## 12. Conventions
