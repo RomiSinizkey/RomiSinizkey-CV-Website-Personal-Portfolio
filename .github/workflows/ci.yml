@@ -41,18 +41,18 @@ jobs:
 
   # The same tests in each browser, at the same time.
   browser-tests:
+    name: browser-tests (${{ matrix.browser }})
     needs: checks
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false # show the result of every browser
       matrix:
         include:
-          - { browser: chromium, os: ubuntu-latest, workers: 2 }
-          - { browser: firefox, os: ubuntu-latest, workers: 2 }
-          # Temporary comparison: WebKit is too slow with two workers on Linux.
-          - { browser: webkit, os: ubuntu-latest, workers: 1 }
-          - { browser: webkit, os: macos-latest, workers: 2 }
+          - { browser: chromium, workers: 2 }
+          - { browser: firefox, workers: 2 }
+          # One test at a time: WebKit draws so slowly here that two at once make tests run out of time.
+          - { browser: webkit, workers: 1 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.browser }}-${{ matrix.os }}
+          name: playwright-report-${{ matrix.browser }}
           path: |
             playwright-report
             test-results
