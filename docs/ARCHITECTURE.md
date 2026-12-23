@@ -275,6 +275,7 @@ Only whole words count, with an optional plural "s", so "top" does not match "la
 
 **Star effect.** The particle library is about 43 kB compressed, so `ChatBackground` downloads it when the chat is first
 opened. `vite.config.ts` keeps it in a file of its own. If the download fails, the chat works without stars.
+The build adds no preload hints for such on-demand code, because WebKit warns when they are not used within 3 seconds.
 
 **Accessibility.** The chat is a modal dialog:
 

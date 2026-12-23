@@ -2,13 +2,13 @@
 
 - **Date:** 2026-12-23
 - **Branch:** `refactor/final-engineering-polish`, created from `main` at `726a6fd`
-- **Status:** not pushed, merged or deployed. Two items are open: the full Firefox and WebKit run (section 7), and the
-  decisions in section 9.
+- **Status:** complete and validated locally in all three browsers. Not merged or deployed. The CI results are in the pull
+  request. The design and content decisions in section 9 are open.
 
 **In short**
 
 - A first visit shows the page after 1.1 seconds instead of 3.3, and visitors can skip the intro.
-- CI is set up to test in Chromium, Firefox and WebKit in parallel. It has not run on GitHub yet.
+- CI tests in Chromium, Firefox and WebKit in parallel.
 - Screen readers now learn which parts are under construction. Before, they found nothing there.
 - Nothing else looks different: 92 of 92 screenshots are identical to the approved version.
 
@@ -17,6 +17,8 @@
 | `34729a7` | One-second intro that can be skipped |
 | `7858240` | CI in three browsers |
 | `100cf0e` | Under Construction notices for screen readers; larger close button |
+| `12d1d5b` | Fixed address for the test server |
+| `9f2861f` | No preload hints for code that loads on demand (section 7) |
 
 ## 1. Intro
 
@@ -43,7 +45,7 @@ One job runs the checks and builds the site. Then three jobs, one per browser, t
 - **Skipped tests:** Ctrl/Cmd+click at phone size, and the touch test at desktop size. This is the same in every browser.
 - **One browser difference:** Playwright's Firefox cannot emulate a phone, only its screen size and touch.
 
-**Estimated cost,** from earlier CI timings: 5 to 7 minutes per run instead of about 4, and about three times the machine
+**Estimated cost,** made before the first run from earlier CI timings: 5 to 7 minutes per run instead of about 4, and about three times the machine
 time. GitHub does not charge for standard runners in public repositories.
 
 ## 3. Performance
@@ -92,8 +94,8 @@ The overlay's cost disappears by itself when the unfinished sections are publish
 
 The overlay is unchanged, and unfinished content stays out of reach for keyboards and screen readers.
 
-An axe scan covered every page, the open assistant, the menus and the intro at two screen sizes. It ran before the notices
-were added. Two findings are open:
+An axe scan of the final build covered every page, the open assistant, the menus and the intro at two screen sizes. Two
+findings are open:
 
 - **Contrast:** white section titles on light grey panels reach about 2.3:1; large text needs 3:1. The overlay covers
   them now, so this matters once those sections are published. Fixing it changes the design.
@@ -165,13 +167,21 @@ tracked build output, ID-like numbers.
 |---|---|
 | `npm ci`, type check, lint, build | Passed |
 | Unit tests | 71 passed |
-| Chromium, desktop and phone | 115 passed, 3 skipped |
-| Firefox and WebKit | **Not confirmed:** 229 passed, 1 failed, 6 skipped |
+| Chromium, desktop and phone | 117 passed, 3 skipped |
+| Firefox and WebKit, desktop and phone | 234 passed, 6 skipped |
 | `npm audit`, with and without development packages | 0 vulnerabilities |
-| Screenshots against the approved version | 92 of 92 identical |
+| Screenshots against the approved version | 92 of 92 identical, taken before `9f2861f`, which changes no styles or components |
 
-**The Firefox failure:** the assistant's announcement test failed once at phone size. The run was stopped before it saved the
-error, so the cause is unknown. The same test then passed 16 times in a row. A complete run is needed before merging.
+Three tests failed once each in earlier runs:
+
+- **Firefox, connection refused.** The test server was addressed as `localhost`, which can mean two addresses. It now has a
+  fixed one. The failure has not returned, but it was never reproduced, so this cause is likely rather than proven.
+- **WebKit, preload warning: found and fixed.** About 3 seconds after a page loads, WebKit warns about files that were
+  preloaded but not used. Opening the chat at that moment, or on a slow connection, triggered it for the star library. The
+  build no longer adds these hints for code that loads on demand. A new test reproduces it: it fails on the old build in
+  WebKit and passes now.
+- **Firefox, assistant announcements: unexplained.** That run was stopped before it saved the error. The test then passed 16
+  times in a row and in three complete runs. Firefox did not show the preload warning when tried, so nothing links the two.
 
 Browser tests use the production build under the GitHub Pages path. The new intro and accessibility tests fail on the older
 builds, as they should; only "plays once per tab" also passes there, because that already worked.
@@ -187,11 +197,11 @@ New files are `UnderConstructionNotice.tsx`, `intro.spec.ts` and `accessibility.
 2. One column of projects on phones?
 3. Remove the undisplayed contact detail from the site's code?
 4. Trade the blur effects for smoother scrolling, or keep the look? Recommendation: keep it.
-5. Push this branch and open a pull request?
+5. Merge the pull request?
 
 ## 10. Release checklist
 
-- [ ] Complete Firefox and WebKit run without failures
+- [x] Complete Firefox and WebKit run without failures
 - [ ] Pull request reviewed, CI passed in all three browsers, merged
 - [ ] Decisions 1 to 4 made
 - [ ] Content updated (section 11)
