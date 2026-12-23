@@ -184,9 +184,14 @@ Three tests failed once each in earlier runs:
 - **Firefox, assistant announcements: unexplained.** That run was stopped before it saved the error. The test then passed 16
   times in a row and in three complete runs. Firefox did not show the preload warning when tried, so nothing links the two.
 
-**First CI run: two WebKit tests ran out of time.** Desktop WebKit draws only 4 to 9 frames per second on GitHub's machines,
-which have no graphics card, and these tests wait for drawn frames. Every step was still progressing, and no check failed.
-Desktop WebKit now has 60 seconds per test instead of 30. The checks themselves are unchanged and nothing is retried.
+**The first two CI runs failed in desktop WebKit only,** with three tests out of time. GitHub's machines have no graphics card,
+and WebKit draws only 3 to 9 frames per second there.
+
+- Two tests wait for drawn frames and needed more than 30 seconds.
+- One waited 5 seconds for the chat to close. Its animation needs a fixed number of frames, so it closes later on a slow
+  machine. With drawing slowed down on purpose, the chat closed every time.
+
+Desktop WebKit now has 90 seconds per test and 15 per check. What the tests check is unchanged, and nothing is retried.
 
 Browser tests use the production build under the GitHub Pages path. The new intro and accessibility tests fail on the older
 builds, as they should; only "plays once per tab" also passes there, because that already worked.
