@@ -45,8 +45,8 @@ One job runs the checks and builds the site. Then three jobs, one per browser, t
 - **Skipped tests:** Ctrl/Cmd+click at phone size, and the touch test at desktop size. This is the same in every browser.
 - **One browser difference:** Playwright's Firefox cannot emulate a phone, only its screen size and touch.
 
-**Actual time,** first run: 9.6 minutes, instead of about 4 with Chromium alone. The checks took 20 seconds, Chromium and
-Firefox about 4 minutes each, and WebKit 9. The three browser jobs ran at the same time.
+**Actual time:** about 12 minutes, instead of about 4 with Chromium alone. Chromium and Firefox take about 4 minutes each and
+WebKit about 11, at the same time.
 GitHub does not charge for standard runners in public repositories.
 
 ## 3. Performance
@@ -184,14 +184,23 @@ Three tests failed once each in earlier runs:
 - **Firefox, assistant announcements: unexplained.** That run was stopped before it saved the error. The test then passed 16
   times in a row and in three complete runs. Firefox did not show the preload warning when tried, so nothing links the two.
 
-**The first two CI runs failed in desktop WebKit only,** with three tests out of time. GitHub's machines have no graphics card,
-and WebKit draws only 3 to 9 frames per second there.
+**The first three CI runs failed in desktop WebKit only,** in four different tests. GitHub's machines have no graphics card, and
+WebKit drew only 3 to 9 frames per second there. Tests that wait for frames or measure time ran late. The site itself was
+not at fault: with drawing slowed down on purpose, the chat still closed every time.
 
-- Two tests wait for drawn frames and needed more than 30 seconds.
-- One waited 5 seconds for the chat to close. Its animation needs a fixed number of frames, so it closes later on a slow
-  machine. With drawing slowed down on purpose, the chat closed every time.
+Longer time limits alone did not solve it. A fourth run compared two setups:
 
-Desktop WebKit now has 90 seconds per test and 15 per check. What the tests check is unchanged, and nothing is retried.
+| WebKit setup | Result |
+|---|---|
+| Linux, one test at a time | 117 passed, 3 skipped; each test about twice as fast. **Chosen** |
+| macOS, two at a time | 115 passed, 2 failed, 3 skipped |
+
+Desktop WebKit also keeps longer limits: 90 seconds per test and 15 per check. What the tests check is unchanged, and nothing is
+retried.
+
+**The macOS failures** are one keyboard test at two sizes. After Tab on the last menu item, the menu stayed open. Safari normally
+skips links when Tab is pressed, which is the likely reason. Escape and clicking outside are separate ways to close the menu.
+Worth a check in real Safari.
 
 Browser tests use the production build under the GitHub Pages path. The new intro and accessibility tests fail on the older
 builds, as they should; only "plays once per tab" also passes there, because that already worked.
