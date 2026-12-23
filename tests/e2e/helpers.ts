@@ -30,6 +30,8 @@ export const test = base.extend<Options & { isPhone: boolean; checkConsole: void
       const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(error.message));
       page.on("console", (message) => {
+        // In Firefox, Playwright's own scripts can cause warnings; they are marked "debugger eval code".
+        if (message.text().includes("debugger eval code")) return;
         if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
       });
       await run();

@@ -15,9 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  # Everything except the browser tests, and the one build that those tests share.
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,14 +32,46 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      # Runs against the dist/ built above.
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  # The same tests in each browser, at the same time.
+  browser-tests:
+    name: browser-tests (${{ matrix.browser }})
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # show the result of every browser
+      matrix:
+        include:
+          - { browser: chromium, workers: 2 }
+          - { browser: firefox, workers: 2 }
+          # One test at a time: WebKit draws so slowly here that two at once make tests run out of time.
+          - { browser: webkit, workers: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project="${{ matrix.browser }}*" --workers=${{ matrix.workers }}
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             playwright-report
             test-results

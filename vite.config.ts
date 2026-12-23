@@ -11,6 +11,10 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    modulePreload: {
+      // No preload hints for code that loads on demand. On a slow connection, browsers can warn that it was not used.
+      resolveDependencies: (_file, dependencies, { hostType }) => (hostType === "html" ? dependencies : []),
+    },
     rollupOptions: {
       output: {
         manualChunks(id) {

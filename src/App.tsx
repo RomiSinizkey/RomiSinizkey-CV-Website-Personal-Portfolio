@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { PAGE_NAMES, pagePath, type PageName } from "@/data/navigation";
@@ -30,11 +30,12 @@ function RedirectToHome() {
 
 export function App() {
   const [ready, setReady] = useState(false);
+  const showPage = useCallback(() => setReady(true), []);
 
   return (
     // With reduced motion, framer-motion fades elements in without moving them.
     <MotionConfig reducedMotion="user">
-      <LogoLoader onDone={() => setReady(true)} />
+      <LogoLoader onDone={showPage} />
       <div style={{ visibility: ready ? "visible" : "hidden" }}>
         <Routes>
           <Route element={<RootLayout ready={ready} />}>
