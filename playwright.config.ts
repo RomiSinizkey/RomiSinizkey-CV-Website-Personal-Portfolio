@@ -27,8 +27,10 @@ export default defineConfig({
     {
       name: "webkit desktop",
       use: { ...desktop, browserName: "webkit" },
-      // On GitHub's machines it draws only 4 to 9 frames per second, and many tests wait for frames. The default is 30 s.
-      timeout: 60_000,
+      // On GitHub's machines, which have no graphics card, it draws only 3 to 9 frames per second. Many tests wait for
+      // frames, and animations take longer. The defaults are 30 s per test and 5 s per check.
+      timeout: 90_000,
+      expect: { timeout: 15_000 },
     },
     { name: "webkit phone", use: { ...phone, browserName: "webkit", isMobile: true } },
   ],
