@@ -45,8 +45,9 @@ One job runs the checks and builds the site. Then three jobs, one per browser, t
 - **Skipped tests:** Ctrl/Cmd+click at phone size, and the touch test at desktop size. This is the same in every browser.
 - **One browser difference:** Playwright's Firefox cannot emulate a phone, only its screen size and touch.
 
-**Estimated cost,** made before the first run from earlier CI timings: 5 to 7 minutes per run instead of about 4, and about three times the machine
-time. GitHub does not charge for standard runners in public repositories.
+**Actual time,** first run: 9.6 minutes, instead of about 4 with Chromium alone. The checks took 20 seconds, Chromium and
+Firefox about 4 minutes each, and WebKit 9. The three browser jobs ran at the same time.
+GitHub does not charge for standard runners in public repositories.
 
 ## 3. Performance
 
@@ -182,6 +183,10 @@ Three tests failed once each in earlier runs:
   WebKit and passes now.
 - **Firefox, assistant announcements: unexplained.** That run was stopped before it saved the error. The test then passed 16
   times in a row and in three complete runs. Firefox did not show the preload warning when tried, so nothing links the two.
+
+**First CI run: two WebKit tests ran out of time.** Desktop WebKit draws only 4 to 9 frames per second on GitHub's machines,
+which have no graphics card, and these tests wait for drawn frames. Every step was still progressing, and no check failed.
+Desktop WebKit now has 60 seconds per test instead of 30. The checks themselves are unchanged and nothing is retried.
 
 Browser tests use the production build under the GitHub Pages path. The new intro and accessibility tests fail on the older
 builds, as they should; only "plays once per tab" also passes there, because that already worked.
