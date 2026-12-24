@@ -52,7 +52,8 @@ Clean clone and `npm ci`: type check, lint, 78 unit tests and build pass. `npm a
 without development dependencies. The resume file is identical to the published one.
 
 Browser tests on that build, in Chromium, Firefox and WebKit, at desktop and phone size: **459 passed, 0 failed**, 45 skipped
-because they are about the other screen size.
+because they are about the other screen size. This was on a local computer, before the pull request; see
+[WebKit on GitHub](#webkit-on-github) for what happened there.
 
 New tests: short sections, the order of highlights, fast clicks, scrolling away after a click, sections on a tall screen,
 overlay coverage in both directions, ten screen widths from 320 to 1920 px, Contact links, topic buttons, and answers that
@@ -87,12 +88,38 @@ versions (30 before, 32 after). In the new order it covers 83 % of the measured 
 follows the hero. On a computer with a graphics card the difference should be smaller; this was not measured. It ends when
 sections are finished and uncovered.
 
+## WebKit on GitHub
+
+Chromium and Firefox passed every time. The WebKit job failed three times, in different tests. GitHub's machines have no
+graphics card, and WebKit draws very slowly there. The published and the new build were compared in Linux WebKit in a local
+container with 4 processors.
+
+| Failure | Finding | Change, in tests only |
+|---|---|---|
+| Warnings about preloaded files, in 4 screen-width tests | Not reproduced on either build; cause not proven. Each test loaded the site five times in one tab | The site is loaded once per width. Warnings still fail a test |
+| Assistant test out of time (30 s) | The test waited for 30 frames with the assistant open: 20 to 27 s on **both** builds, because of its stars and blur | Every page movement since before the question is recorded, then 5 frames are checked |
+| Intro over its limit of 2 s | The timer is still 1 s. Locally, 2 of 123 loads were over the limit on **each** build. This does not fully explain two failures in a row | The length is checked with a controlled clock in all browsers |
+
+**WebKit no longer checks the intro's length in real time.** That check remains in Chromium and Firefox. Slow drawing during the
+intro would therefore go unnoticed in WebKit. The controlled clock, skipping the intro and playing it once per tab are still tested there.
+
+The changed tests were tried against builds with faults added on purpose: an intro of 0.6 s, an intro of 2 s, and a page that
+moves when the assistant answers. They failed in all three browsers, as they should.
+
+**Open: the assistant draws more slowly in Linux WebKit.** Without a graphics card, on a desktop-size screen, the open assistant
+draws about 0.9 frames per second in the new design and 1.2 in the published one. On GitHub, several assistant tests with the
+same steps take about 45 % longer. The topic buttons and the new header bar are not the cause; the cause was not found, and nothing was
+changed. WebKit on Windows showed no difference (31 frames per second on both), and with the assistant closed the new
+design draws about twice as fast in the container.
+
 ## Known issues
 
 - Escape in the first few milliseconds of the intro is ignored (existed before).
 - The green overlay letters have low contrast, 2.16:1 (existed before).
 - Inside the site, nothing links to the standalone pages any more. Before, the assistant opened three of them. Their addresses
   still work.
+- The assistant draws more slowly than before in Linux WebKit without a graphics card (see above).
+- The WebKit job on GitHub took about 18 of its 20 allowed minutes, because there are more tests.
 - Some browser tests with short time limits can fail when many browsers run at once on one computer. They pass alone.
 
 ## Decisions after the review
