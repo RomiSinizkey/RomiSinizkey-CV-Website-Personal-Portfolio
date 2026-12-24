@@ -29,10 +29,10 @@ export function RootLayout({ ready = false }: Props) {
   }, [section]);
 
   // Open new pages at the top. Back/forward/refresh ("POP") are left to the browser, and
-  // links to a home-page section are scrolled by HomePage. "instant" overrides the global smooth scrolling.
+  // links to a home-page section are scrolled by HomePage.
   useLayoutEffect(() => {
     if (navigationType === "POP" || location.state?.scrollTo) return;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
   }, [location, navigationType]);
 
   return (

@@ -65,8 +65,8 @@ html, body, #root{
   margin: 0;
 }
 
+/* No smooth scrolling here: it would also animate Back and Forward, and Firefox can then stop at the top. */
 html{
-  scroll-behavior: smooth;
   background: var(--bg);
 }
 
@@ -136,10 +136,6 @@ body::before{
 ========================= */
 
 @media (prefers-reduced-motion: reduce) {
-  html{
-    scroll-behavior: auto;
-  }
-
   *, *::before, *::after{
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;

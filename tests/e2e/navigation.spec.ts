@@ -219,7 +219,8 @@ test("every section is highlighted in turn while scrolling, also where sections 
   const order = await page.evaluate(() =>
     [...document.querySelectorAll("#main-content section[id$='-section']")].map(({ id }) => id.replace("-section", ""))
   );
-  expect(await highlights()).toEqual(order.slice(1)); // recording starts at Home
+  // Recording starts at Home. The last highlight follows the last scroll step a moment later.
+  await expect.poll(highlights).toEqual(order.slice(1));
 });
 
 for (const [width, height] of [[1280, 800], [900, 1440]]) {
