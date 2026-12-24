@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { AiIntentKey } from "@/components/assistant/aiIntents";
+import { AI_INTENTS, TOPICS, type AiIntentKey } from "@/components/assistant/aiIntents";
 import { detectIntent } from "@/components/assistant/detectIntent";
 
 const phrasesByIntent: Record<AiIntentKey, string[]> = {
@@ -14,6 +14,7 @@ const phrasesByIntent: Record<AiIntentKey, string[]> = {
   about: ["about me", "about", "About Romi", "who are you?", "tell me about yourself", "profile"],
   skills: ["skills", "tech stack", "tell me about your skills", "what programming languages do you know"],
   languages: ["languages", "how is your english"],
+  availability: ["availability", "are you available", "can I hire you", "internships", "are you looking for a job"],
   resume: ["resume", "Résumé", "CV", "C.V.", "cvs", "download your resume", "tell me about your cv"],
   contact: ["contact", "how do I contact you?", "contact me", "email", "linkedin profile"],
   github: ["github", "source code", "github profile"],
@@ -32,6 +33,16 @@ for (const [intent, phrases] of Object.entries(phrasesByIntent)) {
     });
   });
 }
+
+test("every suggested topic has an answer about it", () => {
+  expect(TOPICS.map(detectIntent)).toEqual(TOPICS.map((topic) => topic.toLowerCase()));
+});
+
+test("answers do not contain the email address or phone number", () => {
+  const answers = Object.values(AI_INTENTS).map(({ reply }) => reply).join();
+  expect(answers).not.toContain("@");
+  expect(answers).not.toMatch(/\d{3}[ -]?\d{3,}/);
+});
 
 describe("no intent", () => {
   test.each(unrelatedPhrases)("%j", (phrase) => {

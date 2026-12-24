@@ -1,4 +1,4 @@
-/* The floating "ASK AI" button. */
+/* The floating "ASK" button. */
 
 .aiw-launcher-wrap {
   position: fixed;
@@ -32,7 +32,6 @@
 }
 
 .aiw-launcher-letter {
-  font-family: "Montserrat", sans-serif;
   font-size: 1.22rem;
   font-weight: 800;
   letter-spacing: 0.2em;

@@ -1,4 +1,4 @@
-/* z-index: just below the navbar (99999) and ASK AI (2147483642+), so it covers page content
+/* z-index: just below the navbar (99999) and ASK (2147483642+), so it covers page content
    but never the navigation or the assistant. */
 .under-construction-overlay {
   position: fixed;
@@ -35,7 +35,6 @@
   width: fit-content;
   height: var(--cube-height);
   perspective: 350px;
-  font-family: "Poppins", sans-serif;
   font-size: var(--font-size);
   font-weight: 800;
   color: transparent;

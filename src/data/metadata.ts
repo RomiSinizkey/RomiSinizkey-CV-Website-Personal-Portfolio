@@ -1,13 +1,12 @@
 import type { HtmlTagDescriptor } from "vite";
-import { profile as siteProfile, type Profile } from "./profile";
+import { otherTitles, profile as siteProfile, type Profile } from "./profile";
 
 const SITE_URL = "https://romisinizkey.github.io/RomiSinizkey-CV-Website-Personal-Portfolio/";
 
 /** The browser tab's title: "Projects — <name>" on a page of its own, the full title on Home. */
-export function pageTitle(pageLabel?: string, { fullName, role, headline }: Profile = siteProfile) {
-  if (pageLabel) return `${pageLabel} — ${fullName}`;
-  const otherTitles = headline.split(" | ").filter((title) => title !== role);
-  return `${fullName} — ${[role, ...otherTitles].join(" | ")}`;
+export function pageTitle(pageLabel?: string, profile: Profile = siteProfile) {
+  if (pageLabel) return `${pageLabel} — ${profile.fullName}`;
+  return `${profile.fullName} — ${[profile.role, ...otherTitles(profile)].join(" | ")}`;
 }
 
 function escapeHtml(text: string) {

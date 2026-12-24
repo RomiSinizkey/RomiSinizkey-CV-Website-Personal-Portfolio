@@ -1,10 +1,10 @@
 import {
-  askAssistant, clickNavItem, expect, expectAbout, expectAtSection, expectHome, jumpTo, open, recordHighlights,
+  clickNavItem, expect, expectAbout, expectAtSection, expectHome, jumpTo, open, recordHighlights,
   scrollEnd, test,
 } from "./helpers";
 
 for (const from of ["#/", "#/about"]) {
-  for (const name of ["About", "Projects", "Experience", "Education", "Skills", "Languages"]) {
+  for (const name of ["Projects", "Experience", "Skills", "Education", "About", "Contact"]) {
     test(`navbar: ${name} from ${from}`, async ({ page, isPhone }) => {
       await open(page, from);
       await clickNavItem(page, name, isPhone);
@@ -13,7 +13,7 @@ for (const from of ["#/", "#/about"]) {
   }
 }
 
-for (const name of ["About", "Experience"]) {
+for (const name of ["Skills", "Experience"]) {
   test(`navbar: Ctrl/Cmd+click on ${name} opens it in a new tab`, async ({ page, context, isPhone }) => {
     test.skip(isPhone, "phones have no modifier keys");
     await open(page, "#/");
@@ -29,41 +29,40 @@ for (const name of ["About", "Experience"]) {
 }
 
 test("a new page opens at the top; Back and Forward return to the previous position", async ({ page }) => {
-  await open(page, "#/");
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 }); // so that About is long enough to scroll
+  await open(page, "#/about");
+  await jumpTo(page, 150);
+
+  await page.getByRole("link", { name: "← Home" }).evaluate((link: HTMLElement) => link.click()); // without scrolling to it
+  await expectHome(page);
+  expect(await scrollEnd(page)).toBe(0);
   await jumpTo(page, 1500);
 
-  await askAssistant(page, "about");
-  await expectAbout(page);
-  expect(await scrollEnd(page)).toBe(0);
-
   await page.goBack();
-  await expectHome(page);
-  expect(Math.abs((await scrollEnd(page)) - 1500)).toBeLessThanOrEqual(40);
+  await expectAbout(page);
+  expect(Math.abs((await scrollEnd(page)) - 150)).toBeLessThanOrEqual(40);
 
   await page.goForward();
-  await expectAbout(page);
+  await expectHome(page);
+  expect(Math.abs((await scrollEnd(page)) - 1500)).toBeLessThanOrEqual(40);
 });
 
-test("moving between pages from the very bottom always opens at the top", async ({ page }) => {
-  await open(page, "#/");
-  expect(await jumpTo(page, 99_999)).toBeGreaterThan(1000);
-  await askAssistant(page, "about");
-  await expectAbout(page);
-  expect(await scrollEnd(page)).toBe(0);
-
-  await jumpTo(page, 99_999);
-  await page.getByRole("link", { name: "← Home" }).click();
+test("moving to another page from the very bottom opens it at the top", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
+  await open(page, "#/about");
+  expect(await jumpTo(page, 99_999)).toBeGreaterThan(100);
+  await page.getByRole("link", { name: "← Home" }).evaluate((link: HTMLElement) => link.click());
   await expectHome(page);
   expect(await scrollEnd(page)).toBe(0);
 });
 
-test("Back returns to the visitor's position, not to the section first linked to", async ({ page }) => {
+test("Back returns to the visitor's position, not to the section first linked to", async ({ page, isPhone }) => {
   await open(page, "#/about");
-  await askAssistant(page, "skills");
+  await clickNavItem(page, "Skills", isPhone);
   await expectAtSection(page, "Skills");
   await jumpTo(page, 1200);
 
-  await askAssistant(page, "about");
+  await page.evaluate(() => (location.hash = "#/about"));
   await expectAbout(page);
   await page.goBack();
   await expectHome(page);
@@ -111,8 +110,8 @@ test("navbar highlights the section in view, or the page outside Home", async ({
 test("navbar highlight changes once between two sections while scrolling by hand", async ({ page }) => {
   await open(page, "#/");
   const topOf = (name: string) => page.locator(`#${name}-section`).evaluate((section: HTMLElement) => section.offsetTop);
-  const from = await topOf("education");
-  const to = await topOf("experience");
+  const from = await topOf("experience");
+  const to = await topOf("skills");
   await jumpTo(page, from);
 
   // Small steps, each drawn before the next, so no position on the way is skipped.
@@ -132,24 +131,23 @@ test("navbar highlight changes once between two sections while scrolling by hand
   await scrollSlowly(from, to);
   await scrollSlowly(to, from);
   await scrollEnd(page);
-  expect(await highlights()).toEqual(["experience", "education"]);
+  expect(await highlights()).toEqual(["skills", "experience"]);
 });
 
 test("navbar highlight stays on the clicked section when a smooth scroll drops frames", async ({ page, isPhone }) => {
   await open(page, "#/");
-  // Replays a scroll to Experience on a busy device: from just above Education straight to where Experience is
-  // the nearest section but Education still fills the screen, and then to the end.
+  // Replays a scroll to Experience on a busy device: from just above Projects straight to where Experience has
+  // started but Projects still shows above it, and then to the end.
   const start = await page.evaluate(() => {
-    const education = document.getElementById("education-section")!.offsetTop;
     const experience = document.getElementById("experience-section")!.offsetTop;
-    const stop = (education + experience) / 2 - innerHeight * 0.35 + 50;
+    const stop = experience - innerHeight * 0.2;
     const scrollInstantly = window.scrollTo.bind(window) as (options: ScrollToOptions) => void;
     window.scrollTo = (async ({ top }: ScrollToOptions) => {
       scrollInstantly({ top: stop, behavior: "instant" });
       await new Promise((drawn) => setTimeout(drawn, 200));
       scrollInstantly({ top, behavior: "instant" });
     }) as typeof window.scrollTo;
-    return education - innerHeight / 2;
+    return document.getElementById("projects-section")!.offsetTop - innerHeight / 2;
   });
   await page.evaluate((top) => window.scrollBy({ top: top - scrollY, behavior: "instant" }), start);
   await scrollEnd(page);
@@ -171,6 +169,15 @@ test("navbar highlight follows the last of several quick clicks, then manual scr
   expect((await highlights()).at(-1)).toBe("home");
 });
 
+test("a clicked section does not stay highlighted when the visitor scrolls elsewhere on the way", async ({ page, isPhone }) => {
+  await open(page, "#/");
+  await clickNavItem(page, "About", isPhone);
+  await page.waitForFunction(() => scrollY > 100);
+  await page.keyboard.press("Home");
+  await jumpTo(page, 0); // browsers differ in whether the key itself stops the scroll
+  await expect(page.locator('nav a[href="#home-section"][aria-current]')).toHaveCount(2);
+});
+
 test("navbar highlight is right after Back and Forward, and after the window changes size", async ({ page }) => {
   const expectHighlighted = (name: string) =>
     expect(page.locator(`nav a[href="#${name.toLowerCase()}-section"][aria-current]`)).toHaveCount(2);
@@ -188,25 +195,55 @@ test("navbar highlight is right after Back and Forward, and after the window cha
   await page.goBack();
   await expectHighlighted("Skills");
 
-  // A taller window makes every section taller, so an earlier one is now in view at the same scroll position.
-  const { width, height } = page.viewportSize()!;
-  await page.setViewportSize({ width, height: height * 2 });
+  // Text wraps more in a narrow window, so sections get taller and another one is now at the same scroll position.
+  await page.setViewportSize({ width: 340, height: 700 });
   await scrollEnd(page);
-  const nearest = await page.evaluate(() => {
-    const line = scrollY + innerHeight * 0.35;
-    const distance = (section: HTMLElement) => Math.abs(section.offsetTop - line);
+  const started = await page.evaluate(() => {
+    const line = scrollY + Math.min(innerHeight * 0.35, 280);
     const sections = [...document.querySelectorAll<HTMLElement>("#main-content section[id$='-section']")];
-    return sections.reduce((best, section) => (distance(section) < distance(best) ? section : best)).id.replace("-section", "");
+    return sections.filter((section) => section.offsetTop <= line).at(-1)!.id.replace("-section", "");
   });
-  expect(nearest).not.toBe("skills");
-  await expectHighlighted(nearest);
+  await expectHighlighted(started);
 });
+
+test("every section is highlighted in turn while scrolling, also where sections are short", async ({ page }) => {
+  await open(page, "#/");
+  const highlights = await recordHighlights(page);
+  await page.evaluate(async () => {
+    const bottom = document.documentElement.scrollHeight - innerHeight;
+    for (let y = 0; y <= bottom + 60; y += 60) {
+      scrollTo({ top: y, behavior: "instant" });
+      await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+    }
+  });
+  const order = await page.evaluate(() =>
+    [...document.querySelectorAll("#main-content section[id$='-section']")].map(({ id }) => id.replace("-section", ""))
+  );
+  // Recording starts at Home. The last highlight follows the last scroll step a moment later.
+  await expect.poll(highlights).toEqual(order.slice(1));
+});
+
+for (const [width, height] of [[1280, 800], [900, 1440]]) {
+  test(`navbar highlights each clicked section on a screen ${height} pixels high`, async ({ page, isPhone }) => {
+    test.skip(isPhone, "about the desktop bar");
+    test.slow(); // one smooth scroll per section
+    await page.setViewportSize({ width, height });
+    await open(page, "#/");
+    const names = await page.locator("nav.pillNav a").evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    for (const href of names) {
+      const name = href.replace("#", "").replace("-section", "");
+      await clickNavItem(page, name[0].toUpperCase() + name.slice(1), isPhone);
+      await scrollEnd(page);
+      await expect(page.locator(`nav a[href="${href}"][aria-current="location"]`)).toHaveCount(2);
+    }
+  });
+}
 
 test("navbar menu works with the keyboard and closes with Escape or an outside click", async ({ page, isPhone }) => {
   await open(page, "#/");
   const trigger = page.getByRole("button", isPhone ? { name: "Navigation menu" } : { name: /^More/ });
   const firstItem = page.getByRole("link", { name: isPhone ? "Home" : "Education" });
-  const lastItem = page.getByRole("link", { name: "Languages" });
+  const lastItem = page.getByRole("navigation").getByRole("link", { name: "Contact" });
 
   await trigger.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");

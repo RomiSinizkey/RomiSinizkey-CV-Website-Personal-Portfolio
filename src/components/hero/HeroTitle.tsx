@@ -1,9 +1,8 @@
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
-import { profile } from "@/data/profile";
+import { otherTitles, profile } from "@/data/profile";
 import "./HeroTitle.css";
 
-const COMPUTER_SCIENCE_TITLE = "Computer Science";
-const COMPUTER_SCIENCE_CHARS = Array.from(COMPUTER_SCIENCE_TITLE);
+const ROLE_LETTERS = Array.from(profile.role);
 
 export function HeroTitle() {
   const [activeCharIndex, setActiveCharIndex] = useState<number | null>(null);
@@ -12,7 +11,7 @@ export function HeroTitle() {
     const element = event.currentTarget;
     const chars = Array.from(
       element.querySelectorAll<HTMLElement>(
-        ".heroComputerscienceChar:not(.is-space)"
+        ".heroLetter:not(.is-space)"
       )
     );
 
@@ -39,25 +38,25 @@ export function HeroTitle() {
     <div className="homeHeroTitle pointer-events-none relative z-20 flex flex-col items-center justify-center text-center">
       <h1 className="homeHeroName pointer-events-auto">{profile.fullName}</h1>
 
-      <p className="homeHeroField relative">
+      <p className="homeHeroRole relative">
         {/* Screen readers get the plain words; the per-letter spans below are visual only. */}
-        <span className="sr-only">{COMPUTER_SCIENCE_TITLE}</span>
+        <span className="sr-only">{profile.role}</span>
 
         <span className="pointer-events-none absolute inset-0 rounded-lg bg-linear-to-r from-orange-400/30 via-sky-400/20 to-orange-400/30 blur-2xl" aria-hidden="true" />
 
         <span
-          className="homeHeroComputerScience pointer-events-auto relative z-10"
+          className="pointer-events-auto relative z-10"
           data-cursor="interactive"
           aria-hidden="true"
           onPointerMove={updateActiveChar}
           onPointerEnter={updateActiveChar}
           onPointerLeave={() => setActiveCharIndex(null)}
         >
-          {COMPUTER_SCIENCE_CHARS.map((char, index) => (
+          {ROLE_LETTERS.map((char, index) => (
             <span
               key={`${char}-${index}`}
               data-char-index={index}
-              className={`heroComputerscienceChar${
+              className={`heroLetter${
                 char === " " ? " is-space" : ""
               }${activeCharIndex === index ? " is-active" : ""}`}
             >
@@ -67,7 +66,7 @@ export function HeroTitle() {
         </span>
       </p>
 
-      <p className="homeHeroRole pointer-events-auto">{profile.role}</p>
+      <p className="homeHeroDetail pointer-events-auto">{otherTitles(profile).join(", ")}</p>
     </div>
   );
 }

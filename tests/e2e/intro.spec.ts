@@ -15,7 +15,24 @@ async function openWithStoppedClock(page: Page) {
   await expect(page.locator(content)).toBeHidden();
 }
 
-test("the intro takes about one second", async ({ page }) => {
+test("the intro lasts one second of the page's own clock", async ({ page }) => {
+  await openWithStoppedClock(page);
+  await page.clock.runFor(900);
+  await page.clock.runFor(50); // gives React the time to draw what the first 900 ms changed
+  await expect(page.locator(intro)).not.toHaveClass(/ll-hidden/);
+  await expect(page.locator(content)).toBeHidden();
+
+  await page.clock.runFor(100);
+  await expect(page.locator(content)).toBeVisible();
+  await page.clock.runFor(1000);
+  await expect(page.locator(intro)).toHaveCount(0);
+  await expectHome(page);
+});
+
+test("the intro takes about one second", async ({ page, browserName }) => {
+  // WebKit has no limit in real time: without a graphics card it draws so slowly that the page can appear seconds late,
+  // whatever the intro does. There, only the test above checks the length.
+  test.skip(browserName === "webkit", "measures the drawing speed of the test machine");
   // Measured inside the page, from the intro's first frame until the page is visible.
   await page.addInitScript(
     ([introSelector, pageSelector]) => {
@@ -73,8 +90,8 @@ test("the intro plays once per tab", async ({ page }) => {
   await expect(page.locator(intro)).toHaveCount(0);
 });
 
-test("the page appears even if an image never finishes loading", async ({ page }) => {
-  await page.route("**/portrait.jpg", () => {}); // never answered
+test("the page appears even if the font never finishes loading", async ({ page }) => {
+  await page.route("**/*.woff2", () => {}); // never answered
   await page.goto("./#/about", { waitUntil: "commit" });
   await expect(page.locator(intro)).toBeVisible();
   await expect(page.locator(content)).toBeVisible({ timeout: 3000 });

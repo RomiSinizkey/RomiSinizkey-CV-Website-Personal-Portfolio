@@ -12,6 +12,20 @@
   --brand-rgb: 249 115 22;
   --brand: rgb(var(--brand-rgb));
 
+  /* Cards: solid, a little lighter than the sky behind them, so their text never depends on what is behind it. */
+  --surface: #131c33;
+  --surface-line: #33425f;
+  --surface-radius: 1rem;
+
+  /* Text on the sky and on cards, from strongest to weakest. */
+  --text-strong: #f4f6fb;
+  --text-soft: #c3cde0;
+  --text-muted: #a3b0c8;
+
+  /* Sections: as tall as their content, with this much sky above and below. */
+  --section-space: clamp(4.75rem, 9.6vw, 8.625rem);
+  --content-width: 70rem;
+
   --bg: #0b1220;
   --text: #e5e7eb;
   --accent: oklch(0.97 0 0);
@@ -25,9 +39,8 @@
 
 /* Tailwind names for the tokens above (bg-background, rounded-lg, ...). */
 @theme inline {
-  /* Body font = the Inter stack declared on `html` above (Inter if installed, else system UI).
-     Geist (@fontsource-variable/geist) is still imported: the intro LogoLoader uses it. */
-  --font-sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  /* Geist comes with the site (main.tsx); the others show until it has loaded. */
+  --font-sans: "Geist Variable", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   --color-ring: var(--ring);
   --color-border: var(--border);
   --color-accent: var(--accent);
@@ -52,9 +65,8 @@ html, body, #root{
   margin: 0;
 }
 
+/* No smooth scrolling here: it would also animate Back and Forward, and Firefox can then stop at the top. */
 html{
-  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  scroll-behavior: smooth;
   background: var(--bg);
 }
 
@@ -124,10 +136,6 @@ body::before{
 ========================= */
 
 @media (prefers-reduced-motion: reduce) {
-  html{
-    scroll-behavior: auto;
-  }
-
   *, *::before, *::after{
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;

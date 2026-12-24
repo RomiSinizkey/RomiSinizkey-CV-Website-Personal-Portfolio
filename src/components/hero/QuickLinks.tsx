@@ -11,14 +11,15 @@ type QuickLink = {
   primary?: boolean;
 };
 
-export function QuickLinks() {
+/** The email button is called "Contact" in the hero, and "Email" where the heading already says Contact. */
+export function QuickLinks({ emailLabel = "Contact" }: { emailLabel?: string }) {
   const github = socialLink("GitHub");
   const linkedin = socialLink("LinkedIn");
 
   // Resume is the primary action, so it comes first and gets the solid orange style.
   const links: QuickLink[] = [
     profile.cv && { label: "Resume", href: publicFile(profile.cv), icon: FileText, primary: true },
-    profile.email && { label: "Contact", href: `mailto:${profile.email}`, icon: Mail },
+    profile.email && { label: emailLabel, href: `mailto:${profile.email}`, icon: Mail },
     linkedin && { label: "LinkedIn", href: linkedin, icon: Linkedin },
     github && { label: "GitHub", href: github, icon: Github },
   ].filter((link): link is QuickLink => Boolean(link));

@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
-import { PAGE_NAMES, pagePath, type PageName } from "@/data/navigation";
+import { currentSectionId, PAGE_NAMES, pagePath, type PageName } from "@/data/navigation";
 import { RootLayout } from "@/layout/RootLayout";
 import { LogoLoader } from "@/components/effects/LogoLoader";
 
@@ -25,7 +25,7 @@ const PAGES: Record<PageName, ReactNode> = {
  */
 function RedirectToHome() {
   const { pathname } = useLocation();
-  return <Navigate to="/" replace state={{ scrollTo: pathname.slice(1) }} />;
+  return <Navigate to="/" replace state={{ scrollTo: currentSectionId(pathname.slice(1)) }} />;
 }
 
 export function App() {

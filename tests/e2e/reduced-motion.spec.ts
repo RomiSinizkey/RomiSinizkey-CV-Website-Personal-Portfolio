@@ -38,7 +38,7 @@ test("navigation jumps to a section instead of scrolling there", async ({ page, 
     Object.assign(window, { positions: seen });
     addEventListener("scroll", () => seen.push(Math.round(scrollY)));
   });
-  await clickNavItem(page, "Languages", isPhone);
+  await clickNavItem(page, "Skills", isPhone);
   await expect.poll(positions).toHaveLength(1);
   await page.waitForTimeout(300);
   expect(await positions()).toHaveLength(1);
@@ -47,7 +47,7 @@ test("navigation jumps to a section instead of scrolling there", async ({ page, 
 test("the assistant works, without moving stars", async ({ page }) => {
   await open(page, "#/");
   await askAssistant(page, "what is the weather");
-  await expect(page.getByText('I understood: "what is the weather"')).toBeVisible();
+  await expect(page.getByText(/^I can't answer that one/)).toBeVisible();
   await expect(page.getByRole("dialog").locator("canvas")).toHaveCount(2);
   await page.waitForTimeout(1200); // the stars fade in
   await expectStill(page);

@@ -18,21 +18,21 @@ test("unfinished home page sections are announced by name, and their content sta
   await open(page, "#/");
   await expect(reachable(page, "heading")).toHaveText([
     "Romi Sinizkey",
-    /^Get to know/,
-    "Projects",
-    "Education",
+    "Featured Projects",
     "Experience",
-    "Skills",
-    "Languages",
+    "Technical Skills",
+    "Education and Languages",
+    "About Me",
+    "Contact",
   ]);
-  await expect(page.getByText("This section is under construction.")).toHaveCount(5);
-  // Only the four links in the hero.
-  await expect(reachable(page, "link")).toHaveCount(4);
+  await expect(page.getByText("This section is under construction.")).toHaveCount(4);
+  // Only the four links in the hero, and the same four in Contact.
+  await expect(reachable(page, "link")).toHaveCount(8);
 });
 
 test("every control is at least 24 by 24 pixels", async ({ page }) => {
   await open(page, "#/");
-  await page.getByRole("button", { name: "Ask AI assistant" }).click();
+  await page.getByRole("button", { name: "Ask: quick answers" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   for (const control of await page.locator("a:visible, button:visible, textarea:visible").all()) {
     if (await control.evaluate((element) => element.closest("[inert]") !== null)) continue;

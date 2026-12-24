@@ -1,14 +1,14 @@
 /* =========================
    DESKTOP / TABLET NAVIGATION (>= 641px): FLOATING PILL
-   Dark navy glass bar centered on the same row as the ROMI logo and ASK AI (center at 44px).
-   Home, About, Projects, Experience + a "More" dropdown (Education, Skills, Languages).
+   Dark navy glass bar centered on the same row as the ROMI logo and ASK (center at 44px).
+   The main sections and a "More" dropdown; data/navigation.ts decides which is where.
 ========================= */
 
 .topNav {
   position: fixed;
   top: calc(22px + env(safe-area-inset-top));
   left: 50%;
-  z-index: 99999; /* above Under Construction (99998), below ASK AI */
+  z-index: 99999; /* above Under Construction (99998), below ASK */
   transform: translateX(-50%);
 }
 
@@ -251,7 +251,7 @@
   background: var(--brand);
 }
 
-/* Tablets: slightly tighter labels so the pill keeps clear space beside ROMI and ASK AI. */
+/* Tablets: slightly tighter labels so the pill keeps clear space beside ROMI and ASK. */
 @media (max-width: 1023px) {
   .pillLink {
     padding: 0 12px;

@@ -19,12 +19,15 @@ export type ProjectItem = {
   desc: string;
   tech: string[];
   link?: string;
+  /** A real screenshot from public/, 16:9. Cards look complete without one. */
+  image?: { file: string; alt: string };
 };
 
 export type Profile = {
   fullName: string;
-  /** Hero supporting line under the animated "Computer Science". */
+  /** The large orange line in the hero. */
   role: string;
+  /** Titles separated by " | ". The hero shows the ones other than `role` below it. */
   headline: string;
   location?: string;
   summary: string;
@@ -108,6 +111,11 @@ export const profile: Profile = {
     },
   ]
 };
+
+/** The titles in the headline other than the role, such as "Computer Science Student". */
+export function otherTitles({ headline, role }: Pick<Profile, "headline" | "role">) {
+  return headline.split(" | ").filter((title) => title !== role);
+}
 
 export function socialLink(label: string) {
   return profile.socials.find((social) => social.label === label)?.href;

@@ -1,8 +1,8 @@
 # Romi Sinizkey — Portfolio
 
 Personal portfolio website: one scrolling home page, plus separate pages for About, Projects, Education and
-Experience. It has an animated intro, a responsive navbar and a small "Ask AI" assistant that understands
-keywords and takes visitors to the right place. There is no backend and no AI service.
+Experience. It has an animated intro, a responsive navbar and a small "Quick Answers" assistant that
+understands keywords and answers with facts from the profile. There is no backend and no AI service.
 
 **Live site:** https://romisinizkey.github.io/RomiSinizkey-CV-Website-Personal-Portfolio
 

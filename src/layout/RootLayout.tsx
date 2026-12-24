@@ -29,10 +29,10 @@ export function RootLayout({ ready = false }: Props) {
   }, [section]);
 
   // Open new pages at the top. Back/forward/refresh ("POP") are left to the browser, and
-  // links to a home-page section are scrolled by HomePage. "instant" overrides the global smooth scrolling.
+  // links to a home-page section are scrolled by HomePage.
   useLayoutEffect(() => {
     if (navigationType === "POP" || location.state?.scrollTo) return;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
   }, [location, navigationType]);
 
   return (
@@ -44,7 +44,7 @@ export function RootLayout({ ready = false }: Props) {
       {/* "is-subpage" adds top spacing so standalone pages start below the fixed navbar (see RootLayout.css). */}
       <div className={isHome ? "content-wrapper" : "content-wrapper is-subpage"}>
         {/* Rendered inside .content-wrapper so it shares a stacking context with the navbar and
-            ASK AI launcher, which sit above it (overlay z-index 99998 < navbar 99999). */}
+            ASK launcher, which sit above it (overlay z-index 99998 < navbar 99999). */}
         {shouldShowOverlay && <UnderConstructionOverlay />}
         {/* It hides the normal mouse pointer, which the intro's Skip button needs. */}
         {ready && <LuminousCursor />}

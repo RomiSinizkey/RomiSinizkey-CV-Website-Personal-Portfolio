@@ -74,14 +74,21 @@ export async function jumpTo(page: Page, y: number) {
   return scrollEnd(page);
 }
 
-/** The section starts at the top of the screen, allowing for the fixed navbar. */
+/**
+ * The section starts at the top of the screen, allowing for the fixed navbar. The last sections cannot get there when
+ * the page ends first; then the page must be at its end, with the start of the section in view.
+ */
 export async function expectAtSection(page: Page, name: string) {
   const section = page.locator(`#${name.toLowerCase()}-section`);
   await expect(section).toBeAttached();
   await scrollEnd(page);
-  const top = await section.evaluate((element) => element.getBoundingClientRect().top);
+  const { top, isAtEnd, screenHeight } = await section.evaluate((element) => ({
+    top: element.getBoundingClientRect().top,
+    isAtEnd: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2,
+    screenHeight: window.innerHeight,
+  }));
   expect(top, `top of the ${name} section`).toBeGreaterThanOrEqual(-5);
-  expect(top, `top of the ${name} section`).toBeLessThanOrEqual(130);
+  expect(top, `top of the ${name} section`).toBeLessThanOrEqual(isAtEnd ? screenHeight * 0.65 : 130);
 }
 
 export async function expectHome(page: Page) {
@@ -89,11 +96,11 @@ export async function expectHome(page: Page) {
 }
 
 export async function expectAbout(page: Page) {
-  await expect(page.getByRole("heading", { level: 1, name: /Get to know/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "About Me" })).toBeVisible();
 }
 
 export async function askAssistant(page: Page, question: string) {
-  await page.getByRole("button", { name: "Ask AI assistant" }).click();
+  await page.getByRole("button", { name: "Ask: quick answers" }).click();
   const input = page.getByPlaceholder("Ask something...");
   await input.fill(question);
   await input.press("Enter");
@@ -104,7 +111,7 @@ export async function clickNavItem(page: Page, name: string, isPhone: boolean) {
   const nav = page.getByRole("navigation", { name: "Primary" });
   if (isPhone) {
     await page.getByRole("button", { name: "Navigation menu" }).click();
-  } else if (["Education", "Skills", "Languages"].includes(name)) {
+  } else if (["Education", "About", "Contact"].includes(name)) {
     await nav.getByRole("button", { name: /^More/ }).click();
   }
   await nav.getByRole("link", { name }).click();

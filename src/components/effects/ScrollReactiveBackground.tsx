@@ -62,8 +62,8 @@ function drawGradients(ctx: CanvasRenderingContext2D, width: number, height: num
   };
 
   const base = ctx.createLinearGradient(0, 0, 0, height);
-  base.addColorStop(0, rgba(mixColor([8, 10, 30], [35, 10, 55], progress)));
-  base.addColorStop(0.45, rgba(mixColor([18, 30, 60], [0, 110, 145], progress)));
+  base.addColorStop(0, rgba(mixColor([8, 10, 30], [12, 10, 34], progress)));
+  base.addColorStop(0.45, rgba(mixColor([18, 30, 60], [10, 34, 62], progress)));
   base.addColorStop(1, rgba(mixColor([0, 0, 0], [12, 8, 34], progress)));
   fill(base);
 
@@ -71,7 +71,7 @@ function drawGradients(ctx: CanvasRenderingContext2D, width: number, height: num
     lerp(width * 0.22, width * 0.72, progress) + Math.sin(t * 1.4) * 35,
     lerp(height * 0.22, height * 0.34, progress) + Math.cos(t * 1.1) * 24,
     lerp(220, 320, progress),
-    rgba(mixColor([90, 120, 255], [0, 255, 210], progress), 0.28)
+    rgba(mixColor([90, 120, 255], [40, 150, 190], progress), lerp(0.28, 0.2, progress))
   );
   glow(
     lerp(width * 0.8, width * 0.28, progress) + Math.cos(t * 0.9) * 28,
@@ -83,7 +83,7 @@ function drawGradients(ctx: CanvasRenderingContext2D, width: number, height: num
     width * 0.5 + Math.sin(t * 0.7) * 60,
     lerp(height * 0.12, height * 0.82, progress),
     lerp(120, 240, progress),
-    rgba(mixColor([120, 50, 255], [0, 210, 255], progress), 0.14)
+    rgba(mixColor([120, 50, 255], [30, 110, 190], progress), 0.14)
   );
 
   const { inner, outer, alpha } = getVignette(width, height, progress);

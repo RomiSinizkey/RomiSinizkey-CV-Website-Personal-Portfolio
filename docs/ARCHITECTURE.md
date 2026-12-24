@@ -41,7 +41,7 @@ Three ideas explain most of the code:
 ├── public/                        Published as is
 │   ├── Romi_cv.pdf
 │   ├── favicon.svg, og-image.png
-│   └── images/portrait.jpg
+│   └── images/portrait.jpg       Not used at the moment
 ├── tests/
 │   ├── unit/detectIntent.test.ts, metadata.test.ts
 │   └── e2e/
@@ -51,6 +51,8 @@ Three ideas explain most of the code:
 │       ├── assistant.spec.ts
 │       ├── intro.spec.ts
 │       ├── accessibility.spec.ts
+│       ├── overlay.spec.ts
+│       ├── responsive.spec.ts
 │       └── reduced-motion.spec.ts
 └── src/
     ├── main.tsx
@@ -63,11 +65,9 @@ Three ideas explain most of the code:
     │   ├── HomePage.tsx
     │   └── AboutPage.tsx, EducationPage.tsx, ExperiencePage.tsx, ProjectsPage.tsx
     ├── sections/
-    │   ├── AboutSection.tsx / .css
-    │   ├── ProjectsSection.tsx
-    │   ├── EducationSection.tsx, ExperienceSection.tsx
-    │   ├── TimelineSection.tsx
-    │   └── SkillsSection.tsx, LanguagesSection.tsx
+    │   ├── SectionLayout.tsx
+    │   ├── AboutSection, ContactSection, ProjectsSection (.tsx / .css each)
+    │   └── EducationSection.tsx, ExperienceSection.tsx, SkillsSection.tsx
     ├── layout/
     │   ├── RootLayout.tsx / .css
     │   └── navbar/
@@ -81,10 +81,10 @@ Three ideas explain most of the code:
     │   │   ├── AIAssistantWidget.tsx
     │   │   ├── LauncherButton.tsx / .css
     │   │   ├── ChatWindow.tsx / .css
-    │   │   ├── ChatBackground.tsx / .css
-    │   │   ├── ParticlesBackground.tsx
+    │   │   ├── MessageOptions.tsx
+    │   │   ├── ChatBackground.tsx, ParticlesBackground.tsx
     │   │   ├── aiIntents.ts, detectIntent.ts
-    │   │   └── useConversation.ts, useIntentAction.ts, useModalDialog.ts
+    │   │   └── useConversation.ts, useModalDialog.ts
     │   ├── effects/
     │   │   ├── LogoLoader.tsx / .css
     │   │   ├── LuminousCursor.tsx / .css
@@ -93,7 +93,7 @@ Three ideas explain most of the code:
     │   │   ├── UnderConstructionNotice.tsx
     │   │   └── UnderConstructionOverlay.tsx / .css
     │   └── hero/
-    │       └── NameLogo, HeroTitle, QuickLinks (.tsx / .css each)
+    │       └── NameLogo, HeroTitle, QuickLinks, ScrollHint (.tsx / .css each)
     ├── hooks/
     │   ├── useActiveSection.ts
     │   ├── useDismissableMenu.ts
@@ -121,11 +121,12 @@ Three ideas explain most of the code:
 | `HomePage.tsx` | Hero and all sections; scrolls to linked sections; shows the overlay |
 | Other pages | Show one section as a full page |
 | **sections/** | |
-| `AboutSection.tsx` | Introduction card with quick facts and ID badge |
+| `SectionLayout.tsx` | Heading, width and Home link that every section shares |
+| `AboutSection.tsx` | Summary, quick facts and ID badge |
 | `ProjectsSection.tsx` | Project cards |
-| `TimelineSection.tsx` | Shared layout for dated entries |
-| `EducationSection.tsx`, `ExperienceSection.tsx` | Pass profile data to `TimelineSection` |
-| `SkillsSection.tsx`, `LanguagesSection.tsx` | Home page only |
+| `EducationSection.tsx` | Education, with the spoken languages |
+| `ExperienceSection.tsx` | Jobs |
+| `SkillsSection.tsx`, `ContactSection.tsx` | Home page only. Contact repeats the hero's `QuickLinks` |
 | **layout/** | |
 | `RootLayout.tsx` | Background, cursor, progress bar, navbar, assistant and overlay around each page; opens new pages at the top; sets the tab title |
 | `navbar/TopNavbar.tsx` | Decides what a navigation click does |
@@ -173,6 +174,7 @@ The background draws nothing while the intro hides the page, so the intro runs s
 | `#/` | Home |
 | `#/about`, `#/projects`, `#/education`, `#/experience` | That page |
 | `#skills-section` and similar | Home, scrolled to that section |
+| `#languages-section` | The Education section, which Languages became part of (`MOVED_SECTIONS` in `navigation.ts`) |
 | Anything else | Top of Home |
 
 `App` builds the routes from `navigation.ts`.
@@ -184,10 +186,11 @@ real addresses (`/about`), and so a different router setup and a prepared HTML f
 
 ### Section list
 
-Each entry in `navigation.ts` has a `label` and these optional settings:
+Each entry in `navigation.ts` has a `label`, for the navbar and browser tab, and these optional settings:
 
 | Setting | Effect |
 |---|---|
+| `title` | A longer heading above the content |
 | `route` | The section also has its own page |
 | `inMoreMenu` | On desktop, listed under "More" |
 | `underConstruction` | Covered and not clickable on the published site |
@@ -205,17 +208,25 @@ The order of entries is the order on the home page and in the navbar.
 | Situation | Result | Where |
 |---|---|---|
 | New page | Starts at the top | `RootLayout` |
-| Link to a section | Scrolls to it | `HomePage` |
+| Link to a section | Scrolls to it once the font is there, because the font changes section heights | `HomePage` |
 | Back or Forward | Returns to the previous position | Browser |
 | Refresh after a section link | Returns to that section | `HomePage` |
 
 ### Two section trackers
 
-`useActiveSection` (navbar highlight) and `useMostVisibleSection` in `HomePage` (overlay) look alike, but they
-switch at different scroll positions. Merging them would change when the overlay appears.
+`useActiveSection` (navbar highlight) and `useIsUnfinishedInView` in `HomePage` (overlay) look alike, but answer
+different questions. Merging them would change when the overlay appears.
 
-The navbar highlight uses one rule only: the section nearest to a line about a third of the way down the screen. Adding a
-second source to it, such as an `IntersectionObserver`, makes the highlight jump between neighboring sections.
+**Navbar highlight.** One rule: the last section that has started above a line about a third of the way down the screen. It
+works for sections of any height; at the end of the page the last section counts. Adding a second source to it, such as an
+`IntersectionObserver`, makes the highlight jump between neighboring sections.
+
+A clicked section is highlighted at once and *held* until the page arrives there, or until the visitor scrolls by wheel,
+touch or keyboard. Do not end the hold on any other `scrollend`: Firefox can report the end of the previous scroll after a
+new click.
+
+**Overlay.** It shows while unfinished sections together fill more than a third of the screen, not counting the outer tenth
+at the top and bottom. They are added up because several short ones can be in view at once.
 
 ## 6. Component hierarchy
 
@@ -233,34 +244,35 @@ App
     ├── AIAssistantWidget
     │   ├── LauncherButton              while closed
     │   └── ChatWindow                  while open
-    │       └── ChatBackground → ParticlesBackground
+    │       ├── ChatBackground → ParticlesBackground
+    │       └── TopicButtons, AnswerLink
     └── current page
         ├── HomePage
         │   ├── UnderConstructionOverlay    over unfinished sections
         │   ├── UnderConstructionNotice     before each unfinished section
-        │   ├── NameLogo, HeroTitle, QuickLinks
+        │   ├── NameLogo, HeroTitle, QuickLinks, ScrollHint
         │   └── all sections (embedded)
         └── or AboutPage, ProjectsPage, EducationPage, ExperiencePage → one section
 ```
 
 ## 7. Assistant
 
-It matches keywords in the browser. No message leaves the visitor's device.
+It matches keywords in the browser and gives fixed answers. No message leaves the visitor's device.
 
 ```
-message → useConversation → detectIntent → reply from aiIntents → useIntentAction → navigate or open a link
+message → useConversation → detectIntent → answer from aiIntents, with "Show on page" or a link
 ```
 
 | File | Role |
 |---|---|
 | `AIAssistantWidget.tsx` | Opens and closes the chat |
-| `LauncherButton.tsx` | The "ASK AI" button |
+| `LauncherButton.tsx` | The "ASK" button |
 | `ChatWindow.tsx` | Messages, input and scrolling inside the chat |
+| `MessageOptions.tsx` | Topic buttons, and the button or link below an answer |
 | `ChatBackground.tsx`, `ParticlesBackground.tsx` | Decoration behind the messages |
-| `useConversation.ts` | The messages, and when replies appear |
-| `aiIntents.ts` | **What it understands, answers and does** |
+| `useConversation.ts` | The messages, and the honest answer when nothing matches |
+| `aiIntents.ts` | **What it understands and answers.** Facts come from `profile.ts` |
 | `detectIntent.ts` | Chooses the intent for a message |
-| `useIntentAction.ts` | Carries out the intent |
 
 **How a message is matched** (`detectIntent`):
 
@@ -269,9 +281,12 @@ message → useConversation → detectIntent → reply from aiIntents → useInt
 3. Otherwise the matching keyword with the most words wins: "work experience" beats "work".
    On a tie, the intent listed first wins.
 4. `fallbackKeywords` are tried only when nothing else matched.
-5. With no match, the assistant repeats the question and stays open.
+5. With no match, the assistant says it cannot answer and offers its topics.
 
 Only whole words count, with an optional plural "s", so "top" does not match "laptop".
+
+The page moves only when the visitor presses "Show on page". For a section under construction there is no such button, and
+the answer says that the section is still being finished.
 
 **Star effect.** The particle library is about 43 kB compressed, so `ChatBackground` downloads it when the chat is first
 opened. `vite.config.ts` keeps it in a file of its own. If the download fails, the chat works without stars.
@@ -280,7 +295,7 @@ The build adds no preload hints for such on-demand code, because WebKit warns wh
 **Accessibility.** The chat is a modal dialog:
 
 - Opening it moves focus to the input. On touch screens focus goes to the messages, so the keyboard does not cover the chat.
-- Tab stays inside, Escape closes it, and closing returns focus to the "ASK AI" button.
+- Tab stays inside, Escape closes it, and closing returns focus to the "ASK" button.
 - The message list has `role="log"`, so screen readers announce new messages.
 - The input is never disabled, not even while the assistant replies. Safari drops the focus when it is.
 
@@ -305,10 +320,14 @@ or the `@/` alias.
 |---|---|
 | Tailwind classes in components | Most layout and spacing |
 | `ComponentName.css` beside the component | Animations and detailed effects |
-| `styles/sections.css` | Cards, pills and titles shared by home page sections |
+| `styles/sections.css` | Spacing, titles and cards shared by all sections |
 | `styles/global.css` | Tailwind setup, design tokens, base elements, page texture |
 
 **Load order:** component CSS first, then the font, `global.css` and `sections.css`.
+
+**Cards and spacing.** Cards are solid (`--surface`), without blur, so their text does not depend on what is behind it. A
+section is as tall as its content, plus `--section-space` above and below. Text has three strengths: `--text-strong`,
+`--text-soft` and `--text-muted`. All of these are in `global.css`.
 
 **Things to know**
 
@@ -322,8 +341,7 @@ or the `@/` alias.
   work in media queries.
 - **Reduced motion:** `global.css` stops every CSS animation and `MotionConfig` in `App` handles framer-motion. Anything that
   moves through JavaScript must check `useReducedMotion`.
-- **Fonts:** only Geist is downloaded, for the intro. Inter, Poppins and Montserrat are named but not included, so the rest
-  of the site uses the visitor's system font.
+- **Font:** Geist everywhere. It is part of the site, so no font is requested from another server.
 
 **Layers, from back to front:** background, page, progress bar (80), overlay (99998), navbar (99999), assistant.
 The intro covers the page while it plays because the rest is hidden.
@@ -332,8 +350,8 @@ The intro covers the page while it plays because the rest is hidden.
 
 | Suite | Checks | Command |
 |---|---|---|
-| Unit, Vitest | 68 assistant phrases; page metadata | `npm test` |
-| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant, intro, accessibility, reduced motion | `npm run test:e2e` |
+| Unit, Vitest | Assistant phrases and answers; page metadata | `npm test` |
+| Browser, Playwright | Addresses, refresh, navbar, highlighting, keyboard, scrolling, assistant, intro, overlay, screen widths, accessibility, reduced motion | `npm run test:e2e` |
 | The same in Firefox and WebKit too | | `npm run test:e2e:all` |
 
 Browser tests run on the **production build**, under the real GitHub Pages path, at desktop (1280×800) and phone
@@ -397,7 +415,8 @@ Add an entry to `projects` in `src/data/profile.ts`:
 },
 ```
 
-It appears on the home page and the Projects page.
+It appears on the home page and the Projects page. For a real screenshot, put a 16:9 picture in `public/images/` and add
+`image: { file: "images/my-project.png", alt: "What the picture shows" }`.
 
 ### Update personal information
 
@@ -449,18 +468,18 @@ In `src/components/assistant/aiIntents.ts`:
    ```ts
    hobbies: {
      keywords: ["hobbies", "free time"],
-     reply: "Opening Hobbies.",
-     action: { type: "openPage", page: "hobbies" },
+     reply: `Hobbies: ${profile.hobbies.join(", ")}.`,
+     target: { section: "hobbies" },
    },
    ```
-   Actions are `openPage`, `scrollToSection` and `openLink`.
+   Take facts from the profile instead of writing them again. A `target` is a `section` or an `href`.
 3. Add phrases to `tests/unit/detectIntent.test.ts`. Type checking fails until you do.
 
 ### Change the global theme
 
 - Page background, text and selection colors: tokens at the top of `src/styles/global.css`.
 - Main orange: `--brand-rgb` in the same place, then the image in `DesktopNav.css` and Tailwind's `orange-` classes.
-- Home page cards and pills: `src/styles/sections.css`.
+- Cards, text strengths and section spacing: the tokens at the top of `global.css`.
 
 Then check the site at phone and desktop size.
 
