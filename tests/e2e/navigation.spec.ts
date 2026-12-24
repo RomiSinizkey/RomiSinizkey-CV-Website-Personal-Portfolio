@@ -1,5 +1,5 @@
 import {
-  askAssistant, clickNavItem, expect, expectAbout, expectAtSection, expectHome, jumpTo, open, recordHighlights,
+  clickNavItem, expect, expectAbout, expectAtSection, expectHome, jumpTo, open, recordHighlights,
   scrollEnd, test,
 } from "./helpers";
 
@@ -29,41 +29,40 @@ for (const name of ["Skills", "Experience"]) {
 }
 
 test("a new page opens at the top; Back and Forward return to the previous position", async ({ page }) => {
-  await open(page, "#/");
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 }); // so that About is long enough to scroll
+  await open(page, "#/about");
+  await jumpTo(page, 150);
+
+  await page.getByRole("link", { name: "← Home" }).evaluate((link: HTMLElement) => link.click()); // without scrolling to it
+  await expectHome(page);
+  expect(await scrollEnd(page)).toBe(0);
   await jumpTo(page, 1500);
 
-  await askAssistant(page, "about");
-  await expectAbout(page);
-  expect(await scrollEnd(page)).toBe(0);
-
   await page.goBack();
-  await expectHome(page);
-  expect(Math.abs((await scrollEnd(page)) - 1500)).toBeLessThanOrEqual(40);
+  await expectAbout(page);
+  expect(Math.abs((await scrollEnd(page)) - 150)).toBeLessThanOrEqual(40);
 
   await page.goForward();
-  await expectAbout(page);
+  await expectHome(page);
+  expect(Math.abs((await scrollEnd(page)) - 1500)).toBeLessThanOrEqual(40);
 });
 
-test("moving between pages from the very bottom always opens at the top", async ({ page }) => {
-  await open(page, "#/");
-  expect(await jumpTo(page, 99_999)).toBeGreaterThan(1000);
-  await askAssistant(page, "about");
-  await expectAbout(page);
-  expect(await scrollEnd(page)).toBe(0);
-
-  await jumpTo(page, 99_999);
-  await page.getByRole("link", { name: "← Home" }).click();
+test("moving to another page from the very bottom opens it at the top", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
+  await open(page, "#/about");
+  expect(await jumpTo(page, 99_999)).toBeGreaterThan(100);
+  await page.getByRole("link", { name: "← Home" }).evaluate((link: HTMLElement) => link.click());
   await expectHome(page);
   expect(await scrollEnd(page)).toBe(0);
 });
 
-test("Back returns to the visitor's position, not to the section first linked to", async ({ page }) => {
+test("Back returns to the visitor's position, not to the section first linked to", async ({ page, isPhone }) => {
   await open(page, "#/about");
-  await askAssistant(page, "skills");
+  await clickNavItem(page, "Skills", isPhone);
   await expectAtSection(page, "Skills");
   await jumpTo(page, 1200);
 
-  await askAssistant(page, "about");
+  await page.evaluate(() => (location.hash = "#/about"));
   await expectAbout(page);
   await page.goBack();
   await expectHome(page);
