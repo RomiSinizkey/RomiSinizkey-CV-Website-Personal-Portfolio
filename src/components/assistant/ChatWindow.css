@@ -34,7 +34,6 @@
   user-select: none;
   pointer-events: none;
   z-index: -1;
-  font-family: "Montserrat", sans-serif;
 }
 
 .aiw-bg-fixed > * {
