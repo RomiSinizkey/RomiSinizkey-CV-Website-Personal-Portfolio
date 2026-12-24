@@ -1,0 +1,12 @@
+/* A small arrowhead at the bottom of the hero: the page continues below. */
+.scrollHint {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  border: solid rgba(255, 255, 255, 0.6);
+  border-width: 0 2px 2px 0;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}

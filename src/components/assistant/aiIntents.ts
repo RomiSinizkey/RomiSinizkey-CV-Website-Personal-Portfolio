@@ -163,8 +163,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "how is your english",
       "how is your hebrew",
     ],
-    reply: "Opening Languages.",
-    action: { type: "scrollToSection", section: "languages" },
+    reply: "Languages are next to Education.",
+    action: { type: "scrollToSection", section: "education" },
   },
 
   resume: {

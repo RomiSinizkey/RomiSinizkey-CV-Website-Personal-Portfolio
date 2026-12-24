@@ -111,7 +111,7 @@ export async function clickNavItem(page: Page, name: string, isPhone: boolean) {
   const nav = page.getByRole("navigation", { name: "Primary" });
   if (isPhone) {
     await page.getByRole("button", { name: "Navigation menu" }).click();
-  } else if (["Education", "Skills", "Languages"].includes(name)) {
+  } else if (["Education", "About"].includes(name)) {
     await nav.getByRole("button", { name: /^More/ }).click();
   }
   await nav.getByRole("link", { name }).click();

@@ -32,12 +32,17 @@ for (const hash of ["#/nope", "#/about/nope"]) {
   });
 }
 
-for (const name of ["About", "Skills", "Languages"]) {
+for (const name of ["About", "Skills"]) {
   test(`#${name.toLowerCase()}-section link opens that section`, async ({ page }) => {
     await open(page, `#${name.toLowerCase()}-section`);
     await expectAtSection(page, name);
   });
 }
+
+test("#languages-section, now part of Education, still opens the right place", async ({ page }) => {
+  await open(page, "#languages-section");
+  await expectAtSection(page, "Education");
+});
 
 test("the page source has the metadata, once each and without contact details", async ({ request }) => {
   const html = await (await request.get("./")).text(); // as sent, before any JavaScript runs

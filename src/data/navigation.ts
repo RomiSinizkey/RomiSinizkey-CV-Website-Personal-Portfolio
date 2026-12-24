@@ -1,5 +1,8 @@
 type SectionInfo = {
+  /** In the navbar and the browser tab. */
   label: string;
+  /** Heading above the content, when it differs from the label. */
+  title?: string;
   /** Address of the section's own page. Sections without one exist only on the home page. */
   route?: `/${string}`;
   /** Desktop navbar: listed in the "More" dropdown instead of directly in the bar. */
@@ -15,12 +18,17 @@ type SectionInfo = {
  */
 const sections = {
   home: { label: "Home", route: "/" },
-  about: { label: "About", route: "/about" },
-  projects: { label: "Projects", route: "/projects", underConstruction: true },
-  education: { label: "Education", route: "/education", inMoreMenu: true, underConstruction: true },
+  projects: { label: "Projects", title: "Featured Projects", route: "/projects", underConstruction: true },
   experience: { label: "Experience", route: "/experience", underConstruction: true },
-  skills: { label: "Skills", inMoreMenu: true, underConstruction: true },
-  languages: { label: "Languages", inMoreMenu: true, underConstruction: true },
+  skills: { label: "Skills", title: "Technical Skills", underConstruction: true },
+  education: {
+    label: "Education",
+    title: "Education and Languages",
+    route: "/education",
+    inMoreMenu: true,
+    underConstruction: true,
+  },
+  about: { label: "About", title: "About Me", route: "/about", inMoreMenu: true },
 } satisfies Record<string, SectionInfo>;
 
 export type SectionName = keyof typeof sections;
@@ -34,9 +42,22 @@ export const SECTIONS: Record<SectionName, SectionInfo> = sections;
 export const SECTION_NAMES = Object.keys(sections) as SectionName[];
 export const PAGE_NAMES = SECTION_NAMES.filter((name): name is PageName => SECTIONS[name].route !== undefined);
 
+export function sectionTitle(name: SectionName) {
+  return SECTIONS[name].title ?? SECTIONS[name].label;
+}
+
 /** The section's element id on the home page; "#<id>" is also its shareable link. */
 export function sectionId(name: SectionName) {
   return `${name}-section`;
+}
+
+/** Sections that became part of another one. Their links may have been shared, so they still work. */
+const MOVED_SECTIONS: Record<string, SectionName> = { "languages-section": "education" };
+
+/** The element id to scroll to for a "#<id>" link. */
+export function currentSectionId(linkedId: string) {
+  const movedTo = MOVED_SECTIONS[linkedId];
+  return movedTo ? sectionId(movedTo) : linkedId;
 }
 
 export function pagePath(name: PageName): string {

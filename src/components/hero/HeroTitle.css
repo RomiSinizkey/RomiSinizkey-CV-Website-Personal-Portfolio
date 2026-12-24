@@ -24,61 +24,56 @@
 .homeHeroName {
   color: #ffffff;
   font-size: clamp(2.25rem, 10vw, 5.25rem);
-  font-weight: 800;
+  font-weight: 750;
   line-height: 1.02;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
-/* "Computer Science": the orange animated letters, second in the hierarchy. */
-.homeHeroField {
-  margin-top: clamp(6px, 1vw, 12px);
-  font-size: clamp(1.75rem, 7vw, 4rem);
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-}
-
-/* Role: small, letter-spaced supporting line (same style family as the intro wordmark). */
+/* Role: the orange animated letters, second in the hierarchy and no wider than the name. */
 .homeHeroRole {
-  margin-top: clamp(14px, 1.8vw, 22px);
-  padding-left: 0.28em; /* balances the trailing letter-spacing so the line stays centered */
-  color: rgba(255, 255, 255, 0.72);
-  font-size: clamp(0.8125rem, 1.15vw, 1rem);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  margin-top: clamp(6px, 1vw, 12px);
+  font-size: clamp(1.625rem, 6.6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
 
-.heroComputerscienceChar {
+.homeHeroDetail {
+  margin-top: clamp(14px, 1.6vw, 20px);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  font-weight: 450;
+  line-height: 1.4;
+}
+
+.heroLetter {
   display: inline-block;
   color: var(--brand);
-  font-weight: 900;
   transform-origin: center;
   transition: transform 120ms ease, filter 120ms ease, text-shadow 120ms ease;
 }
 
-.heroComputerscienceChar.is-active {
+.heroLetter.is-active {
   transform: scale(1.2) translateY(-4px);
   text-shadow:
     0 0 12px rgb(var(--brand-rgb) / 0.25),
     0 0 24px rgb(var(--brand-rgb) / 0.18);
 }
 
-.heroComputerscienceChar.is-space {
+.heroLetter.is-space {
   width: 0.25em;
 }
 
 /* Short phones (e.g. 320×568): tighten vertical spacing so the hero fits the first screen. */
 @media (max-width: 640px) and (max-height: 620px) {
-  .homeHeroRole {
+  .homeHeroDetail {
     margin-top: 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroComputerscienceChar {
+  .heroLetter {
     transition: none;
   }
 }

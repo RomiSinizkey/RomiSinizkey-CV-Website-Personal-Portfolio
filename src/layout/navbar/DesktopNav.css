@@ -1,7 +1,7 @@
 /* =========================
    DESKTOP / TABLET NAVIGATION (>= 641px): FLOATING PILL
    Dark navy glass bar centered on the same row as the ROMI logo and ASK AI (center at 44px).
-   Home, About, Projects, Experience + a "More" dropdown (Education, Skills, Languages).
+   The main sections and a "More" dropdown; data/navigation.ts decides which is where.
 ========================= */
 
 .topNav {

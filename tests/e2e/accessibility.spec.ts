@@ -18,14 +18,13 @@ test("unfinished home page sections are announced by name, and their content sta
   await open(page, "#/");
   await expect(reachable(page, "heading")).toHaveText([
     "Romi Sinizkey",
-    /^Get to know/,
-    "Projects",
-    "Education",
+    "Featured Projects",
     "Experience",
-    "Skills",
-    "Languages",
+    "Technical Skills",
+    "Education and Languages",
+    /^Get to know/,
   ]);
-  await expect(page.getByText("This section is under construction.")).toHaveCount(5);
+  await expect(page.getByText("This section is under construction.")).toHaveCount(4);
   // Only the four links in the hero.
   await expect(reachable(page, "link")).toHaveCount(4);
 });

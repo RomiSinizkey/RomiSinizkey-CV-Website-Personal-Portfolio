@@ -1,11 +1,12 @@
 import { ExternalLink } from "lucide-react";
+import { SECTIONS, sectionTitle } from "@/data/navigation";
 import { profile, type ProjectItem } from "@/data/profile";
 import { SectionLayout } from "./SectionLayout";
 import "./ProjectsSection.css";
 
 export function ProjectsSection({ embedded = false }: { embedded?: boolean }) {
   return (
-    <SectionLayout heading="Projects" embedded={embedded}>
+    <SectionLayout heading={embedded ? sectionTitle("projects") : SECTIONS.projects.label} embedded={embedded}>
       <div className="project-grid">
         {profile.projects.map((project) => (
           <ProjectCard key={project.name} project={project} headingLevel={embedded ? "h3" : "h2"} />

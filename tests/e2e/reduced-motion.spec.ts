@@ -38,7 +38,7 @@ test("navigation jumps to a section instead of scrolling there", async ({ page, 
     Object.assign(window, { positions: seen });
     addEventListener("scroll", () => seen.push(Math.round(scrollY)));
   });
-  await clickNavItem(page, "Languages", isPhone);
+  await clickNavItem(page, "Skills", isPhone);
   await expect.poll(positions).toHaveLength(1);
   await page.waitForTimeout(300);
   expect(await positions()).toHaveLength(1);
