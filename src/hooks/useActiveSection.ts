@@ -77,6 +77,8 @@ export function useActiveSection() {
     };
 
     updateSectionInView();
+    // On Back, the browser restores the position just after this, and not always with a "scroll" event.
+    const restored = requestAnimationFrame(updateSectionInView);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", updateSectionInView);
     document.addEventListener("scrollend", endHoldOnArrival);
@@ -85,6 +87,7 @@ export function useActiveSection() {
     document.addEventListener("keydown", onVisitorScroll);
 
     return () => {
+      cancelAnimationFrame(restored);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", updateSectionInView);
       document.removeEventListener("scrollend", endHoldOnArrival);
