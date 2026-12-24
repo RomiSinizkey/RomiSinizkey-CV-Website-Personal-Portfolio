@@ -1,10 +1,21 @@
-import { askAssistant, expect, expectAtSection, open, scrollEnd, test } from "./helpers";
+import { askAssistant, expect, expectAtSection, open, test } from "./helpers";
 
 test("answers with facts, and shows the section only when asked to", async ({ page }) => {
   await open(page, "#/");
+  await page.evaluate(() => {
+    const record = Object.assign(window, { scrollEvents: 0 });
+    window.addEventListener("scroll", () => record.scrollEvents++);
+  });
   await askAssistant(page, "who are you");
   await expect(page.getByRole("log")).toContainText("Romi Sinizkey: Computer Science Student and Software Developer.");
-  expect(await scrollEnd(page), "answering does not move the page").toBe(0);
+  await expect(page.getByRole("button", { name: "Show on page" })).toBeVisible();
+  // Every movement since before the question counts. A page that only starts to move now does so within a few frames.
+  // Not scrollEnd(): with the assistant open, WebKit draws about one frame per second on GitHub's machines.
+  const movement = await page.evaluate(async () => {
+    for (let frame = 0; frame < 5; frame++) await new Promise((drawn) => requestAnimationFrame(drawn));
+    return { scrollEvents: (window as unknown as { scrollEvents: number }).scrollEvents, position: window.scrollY };
+  });
+  expect(movement, "answering does not move the page").toEqual({ scrollEvents: 0, position: 0 });
 
   await page.getByRole("button", { name: "Show on page" }).click();
   await expect(page.getByPlaceholder("Ask something...")).toBeHidden();
