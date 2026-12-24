@@ -1,4 +1,4 @@
-/* z-index: just below the navbar (99999) and ASK AI (2147483642+), so it covers page content
+/* z-index: just below the navbar (99999) and ASK (2147483642+), so it covers page content
    but never the navigation or the assistant. */
 .under-construction-overlay {
   position: fixed;
