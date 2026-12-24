@@ -137,12 +137,12 @@ test("navbar highlight changes once between two sections while scrolling by hand
 
 test("navbar highlight stays on the clicked section when a smooth scroll drops frames", async ({ page, isPhone }) => {
   await open(page, "#/");
-  // Replays a scroll to Experience on a busy device: from just above Education straight to where Experience is
-  // the nearest section but Education still fills the screen, and then to the end.
+  // Replays a scroll to Experience on a busy device: from just above Education straight to where Experience has
+  // started but Education still shows above it, and then to the end.
   const start = await page.evaluate(() => {
     const education = document.getElementById("education-section")!.offsetTop;
     const experience = document.getElementById("experience-section")!.offsetTop;
-    const stop = (education + experience) / 2 - innerHeight * 0.35 + 50;
+    const stop = experience - innerHeight * 0.2;
     const scrollInstantly = window.scrollTo.bind(window) as (options: ScrollToOptions) => void;
     window.scrollTo = (async ({ top }: ScrollToOptions) => {
       scrollInstantly({ top: stop, behavior: "instant" });
@@ -188,19 +188,47 @@ test("navbar highlight is right after Back and Forward, and after the window cha
   await page.goBack();
   await expectHighlighted("Skills");
 
-  // A taller window makes every section taller, so an earlier one is now in view at the same scroll position.
-  const { width, height } = page.viewportSize()!;
-  await page.setViewportSize({ width, height: height * 2 });
+  // Text wraps more in a narrow window, so sections get taller and another one is now at the same scroll position.
+  await page.setViewportSize({ width: 340, height: 700 });
   await scrollEnd(page);
-  const nearest = await page.evaluate(() => {
-    const line = scrollY + innerHeight * 0.35;
-    const distance = (section: HTMLElement) => Math.abs(section.offsetTop - line);
+  const started = await page.evaluate(() => {
+    const line = scrollY + Math.min(innerHeight * 0.35, 280);
     const sections = [...document.querySelectorAll<HTMLElement>("#main-content section[id$='-section']")];
-    return sections.reduce((best, section) => (distance(section) < distance(best) ? section : best)).id.replace("-section", "");
+    return sections.filter((section) => section.offsetTop <= line).at(-1)!.id.replace("-section", "");
   });
-  expect(nearest).not.toBe("skills");
-  await expectHighlighted(nearest);
+  await expectHighlighted(started);
 });
+
+test("every section is highlighted in turn while scrolling, also where sections are short", async ({ page }) => {
+  await open(page, "#/");
+  const highlights = await recordHighlights(page);
+  await page.evaluate(async () => {
+    const bottom = document.documentElement.scrollHeight - innerHeight;
+    for (let y = 0; y <= bottom + 60; y += 60) {
+      scrollTo({ top: y, behavior: "instant" });
+      await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+    }
+  });
+  const order = await page.evaluate(() =>
+    [...document.querySelectorAll("#main-content section[id$='-section']")].map(({ id }) => id.replace("-section", ""))
+  );
+  expect(await highlights()).toEqual(order.slice(1)); // recording starts at Home
+});
+
+for (const [width, height] of [[1280, 800], [900, 1440]]) {
+  test(`navbar highlights each clicked section on a screen ${height} pixels high`, async ({ page, isPhone }) => {
+    test.skip(isPhone, "about the desktop bar");
+    await page.setViewportSize({ width, height });
+    await open(page, "#/");
+    const names = await page.locator("nav.pillNav a").evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    for (const href of names) {
+      const name = href.replace("#", "").replace("-section", "");
+      await clickNavItem(page, name[0].toUpperCase() + name.slice(1), isPhone);
+      await scrollEnd(page);
+      await expect(page.locator(`nav a[href="${href}"][aria-current="location"]`)).toHaveCount(2);
+    }
+  });
+}
 
 test("navbar menu works with the keyboard and closes with Escape or an outside click", async ({ page, isPhone }) => {
   await open(page, "#/");

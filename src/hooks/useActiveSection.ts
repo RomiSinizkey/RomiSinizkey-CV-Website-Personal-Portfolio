@@ -1,23 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SECTION_NAMES, sectionForPath, sectionId, type SectionName } from "@/data/navigation";
+import { sectionScrollTop } from "@/lib/scrollToSection";
 
-// How long a clicked destination stays highlighted while the page smooth-scrolls to it.
-const CLICK_HOLD_MS = 1500;
+// A section is in view once it starts above a line a third of the way down the screen. On tall screens that could be
+// past a whole short section, hence a maximum.
+const LINE_SCREEN_SHARE = 0.35;
+const MAX_LINE_PX = 280;
+// Phones report fractions of a pixel, and their toolbars change the screen height a little.
+const PAGE_END_PX = 24;
+const ARRIVED_PX = 2;
+
+function distanceTo(section: HTMLElement) {
+  return Math.abs(window.scrollY - sectionScrollTop(section));
+}
 
 /**
  * The section the navbar highlights: on Home the one in view, elsewhere the page's own.
  *
- * Call `holdActiveSection` when the visitor picks a destination. It is highlighted at once and stays so
- * until the scroll arrives (or CLICK_HOLD_MS passes), instead of lighting up every section on the way.
+ * Call `holdActiveSection` when the visitor picks a destination. It is highlighted at once and stays so while the page
+ * scrolls towards it, instead of lighting up every section on the way.
  */
 export function useActiveSection() {
   const { pathname } = useLocation();
   const [sectionInView, setSectionInView] = useState<SectionName>("home");
-  const heldRef = useRef<{ name: SectionName; until: number } | null>(null);
+  // The picked destination, and how far away it was at the last scroll event.
+  const heldRef = useRef<{ name: SectionName; distance: number } | null>(null);
 
   const holdActiveSection = useCallback((name: SectionName) => {
-    heldRef.current = { name, until: performance.now() + CLICK_HOLD_MS };
+    const section = document.getElementById(sectionId(name)); // null on other pages, until Home is shown
+    const distance = section ? distanceTo(section) : Number.POSITIVE_INFINITY;
+    heldRef.current = distance < ARRIVED_PX ? null : { name, distance };
     setSectionInView(name);
   }, []);
 
@@ -30,25 +43,31 @@ export function useActiveSection() {
     });
     if (sections.length === 0) return;
 
-    // The only rule for "in view". A second one, such as an IntersectionObserver, would disagree with it
-    // between sections and make the highlight jump back and forth.
-    const updateSectionInView = () => {
-      const targetY = window.scrollY + window.innerHeight * 0.35;
-      let closest = sections[0].name;
-      let bestDistance = Number.POSITIVE_INFINITY;
-
-      sections.forEach(({ name, element }) => {
-        const distance = Math.abs(element.offsetTop - targetY);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          closest = name;
-        }
-      });
-
+    /** Whether the page is still on its way to the picked section, or has just arrived. Moving away ends it. */
+    const isHeld = () => {
       const held = heldRef.current;
-      if (held && closest !== held.name && performance.now() < held.until) return;
-      heldRef.current = null;
-      setSectionInView(closest);
+      const section = sections.find(({ name }) => name === held?.name);
+      if (!held || !section) return false;
+
+      const distance = distanceTo(section.element);
+      const isApproaching = distance <= held.distance;
+      heldRef.current = isApproaching && distance >= ARRIVED_PX ? { ...held, distance } : null;
+      return isApproaching;
+    };
+
+    // The only rule for "in view": the last section that has started above the line. It holds for sections of any
+    // height. A second source, such as an IntersectionObserver, would disagree with it between sections and make the
+    // highlight jump back and forth.
+    const updateSectionInView = () => {
+      if (isHeld()) return;
+
+      const line = window.scrollY + Math.min(window.innerHeight * LINE_SCREEN_SHARE, MAX_LINE_PX);
+      const started = sections.filter(({ element }) => element.offsetTop <= line);
+      // The last section can be too short to reach the line, so it counts once the page is at its end.
+      const pageEnd = document.documentElement.scrollHeight - PAGE_END_PX;
+      const isAtEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= pageEnd;
+      const inView = isAtEnd ? sections.at(-1) : started.at(-1);
+      setSectionInView((inView ?? sections[0]).name);
     };
 
     updateSectionInView();

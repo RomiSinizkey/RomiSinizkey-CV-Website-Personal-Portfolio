@@ -1,17 +1,12 @@
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 
 /**
- * Smooth-scrolls to a home-page section, leaving a 24px gap above it. With reduced motion it jumps there.
+ * Where the page scrolls to for a home-page section: a 24px gap above it, or the end of the page if that comes first.
  *
- * On small phones the fixed navbar wraps onto two rows and can be taller than the
- * section's top padding, so the scroll stops a little earlier when needed to keep
- * the section's heading visible below the navbar. On larger screens this never
- * triggers, so the scroll position is the same as before.
+ * On a narrow desktop window the fixed navbar can come lower than the section's top padding, so the scroll stops a
+ * little earlier when needed to keep the section's heading visible below the navbar.
  */
-export function scrollToSection(sectionId: string) {
-  const section = document.getElementById(sectionId);
-  if (!section) return;
-
+export function sectionScrollTop(section: HTMLElement) {
   let top = section.getBoundingClientRect().top + window.scrollY - 24;
 
   const heading = section.querySelector("h1, h2");
@@ -22,5 +17,12 @@ export function scrollToSection(sectionId: string) {
     top = Math.min(top, headingTop - navbarBottom - 16);
   }
 
-  window.scrollTo({ top, behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  return Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+}
+
+/** Smooth-scrolls to a home-page section. With reduced motion it jumps there. */
+export function scrollToSection(sectionId: string) {
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+  window.scrollTo({ top: sectionScrollTop(section), behavior: prefersReducedMotion() ? "instant" : "smooth" });
 }

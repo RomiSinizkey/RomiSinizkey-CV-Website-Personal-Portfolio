@@ -1,13 +1,25 @@
 import { profile } from "@/data/profile";
-import { TimelineSection } from "./TimelineSection";
-
-const entries = profile.experience.map(({ title, company, years, bullets }) => ({
-  title,
-  organization: company,
-  years,
-  details: bullets,
-}));
+import { SectionLayout } from "./SectionLayout";
 
 export function ExperienceSection({ embedded = false }: { embedded?: boolean }) {
-  return <TimelineSection heading="Experience" entries={entries} embedded={embedded} />;
+  return (
+    <SectionLayout heading="Experience" embedded={embedded}>
+      <div className="grid gap-6">
+        {profile.experience.map(({ title, company, years, bullets }) => (
+          <div key={`${company}-${title}`} className="card grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-10">
+            <div>
+              <h3 className="card-title">{title}</h3>
+              <p>{company}</p>
+              <p className="text-muted">{years}</p>
+            </div>
+            <ul className="grid max-w-[40em] list-disc gap-3 pl-[1.1em] marker:text-(--brand)">
+              {bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </SectionLayout>
+  );
 }

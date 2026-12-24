@@ -74,14 +74,21 @@ export async function jumpTo(page: Page, y: number) {
   return scrollEnd(page);
 }
 
-/** The section starts at the top of the screen, allowing for the fixed navbar. */
+/**
+ * The section starts at the top of the screen, allowing for the fixed navbar. The last sections cannot get there when
+ * the page ends first; then the page must be at its end, with the start of the section in view.
+ */
 export async function expectAtSection(page: Page, name: string) {
   const section = page.locator(`#${name.toLowerCase()}-section`);
   await expect(section).toBeAttached();
   await scrollEnd(page);
-  const top = await section.evaluate((element) => element.getBoundingClientRect().top);
+  const { top, isAtEnd, screenHeight } = await section.evaluate((element) => ({
+    top: element.getBoundingClientRect().top,
+    isAtEnd: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2,
+    screenHeight: window.innerHeight,
+  }));
   expect(top, `top of the ${name} section`).toBeGreaterThanOrEqual(-5);
-  expect(top, `top of the ${name} section`).toBeLessThanOrEqual(130);
+  expect(top, `top of the ${name} section`).toBeLessThanOrEqual(isAtEnd ? screenHeight * 0.65 : 130);
 }
 
 export async function expectHome(page: Page) {

@@ -117,7 +117,7 @@ function AboutCard({ embedded }: { embedded: boolean }) {
 
 export function AboutSection({ embedded = false }: { embedded?: boolean }) {
   return (
-    <div className={`relative min-h-screen overflow-hidden w-full ${embedded ? "rounded-[28px]" : ""}`}>
+    <div className={`relative overflow-hidden w-full ${embedded ? "rounded-[28px]" : ""}`}>
       {embedded ? (
         <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_15%_15%,rgba(125,211,252,0.20),transparent_40%),radial-gradient(circle_at_85%_25%,rgba(217,70,239,0.18),transparent_45%),linear-gradient(160deg,rgba(30,41,59,0.94)_0%,rgba(15,23,42,0.92)_45%,rgba(12,74,110,0.90)_100%)]" />
       ) : (

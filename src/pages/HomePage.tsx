@@ -7,13 +7,15 @@ import { NameLogo } from "@/components/hero/NameLogo";
 import { QuickLinks } from "@/components/hero/QuickLinks";
 import { isUnderConstruction, SECTION_NAMES, SECTIONS, sectionId, type SectionName } from "@/data/navigation";
 import { scrollToSection } from "@/lib/scrollToSection";
-import { cn } from "@/lib/cn";
 import { AboutSection } from "@/sections/AboutSection";
 import { EducationSection } from "@/sections/EducationSection";
 import { ExperienceSection } from "@/sections/ExperienceSection";
 import { LanguagesSection } from "@/sections/LanguagesSection";
 import { ProjectsSection } from "@/sections/ProjectsSection";
 import { SkillsSection } from "@/sections/SkillsSection";
+
+/** How precisely the visible part of a section is followed: in steps of 5% of its height. */
+const VISIBILITY_STEPS = Array.from({ length: 21 }, (_, step) => step / 20);
 
 type ContentSection = Exclude<SectionName, "home">;
 
@@ -41,15 +43,15 @@ function useMostVisibleSection() {
   const [mostVisible, setMostVisible] = useState<SectionName>("home");
 
   useEffect(() => {
+    const visibleHeights = new Map<string, number>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        const name = SECTION_NAMES.find((section) => sectionId(section) === visible?.target.id);
-        if (name) setMostVisible(name);
+        // Only sections that changed are reported, so the others keep their last known height.
+        entries.forEach(({ target, intersectionRect }) => visibleHeights.set(target.id, intersectionRect.height));
+        const height = (name: SectionName) => visibleHeights.get(sectionId(name)) ?? 0;
+        setMostVisible(SECTION_NAMES.reduce((best, name) => (height(name) > height(best) ? name : best)));
       },
-      { threshold: [0.2, 0.35, 0.5, 0.7], rootMargin: "-10% 0px -10% 0px" }
+      { threshold: VISIBILITY_STEPS, rootMargin: "-10% 0px -10% 0px" }
     );
 
     SECTION_NAMES.forEach((name) => {
@@ -116,7 +118,7 @@ export function HomePage() {
             // Unfinished sections are always inert (no focus, clicks or screen readers), not only while the
             // overlay shows, so Tab can never slip into them from Home or About.
             inert={isUnderConstruction(name)}
-            className={cn("relative z-20 min-h-[120vh]", name === "about" ? "px-4 py-20 md:px-6 md:py-28" : "px-6 py-28")}
+            className="section"
           >
             {SECTION_CONTENT[name]}
           </section>
