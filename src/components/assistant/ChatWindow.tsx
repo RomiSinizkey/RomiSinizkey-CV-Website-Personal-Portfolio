@@ -3,32 +3,29 @@ import { AnimatePresence, motion } from "framer-motion";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 import { ChatBackground } from "./ChatBackground";
+import { AnswerLink, TopicButtons } from "./MessageOptions";
 import { useConversation } from "./useConversation";
-import { useIntentAction } from "./useIntentAction";
 import "./ChatWindow.css";
 
 export function ChatWindow({ onClose }: { onClose: () => void }) {
-  // Moving within the site closes the chat, so the destination is visible.
-  // External links open in a new tab, so the chat stays open for those.
-  const runIntentAction = useIntentAction(onClose);
-  const { messages, isReplying, send } = useConversation(runIntentAction);
+  const { messages, isReplying, send } = useConversation();
 
   const [draft, setDraft] = useState("");
   const [followMessages, setFollowMessages] = useState(true);
-  const [isScrolling, setIsScrolling] = useState(false);
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
-  const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hasContent = draft.trim().length > 0;
 
-  // Start in the input. On touch screens that would open the keyboard over the chat, so start at the messages.
-  useEffect(() => {
+  // The input. On touch screens that would open the keyboard over the chat, so there it is the messages.
+  const focusChat = () => {
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     (isTouch ? listRef : inputRef).current?.focus({ preventScroll: true });
-  }, []);
+  };
+
+  useEffect(focusChat, []);
 
   // Grow the input with its text.
   useEffect(() => {
@@ -47,14 +44,9 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     });
   }, [messages, isReplying, followMessages]);
 
-  // The input bar hides while the messages are scrolling.
   const onScroll = () => {
     const list = listRef.current;
     if (!list) return;
-
-    setIsScrolling(true);
-    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-    scrollTimeout.current = setTimeout(() => setIsScrolling(false), 320);
 
     setFollowMessages(list.scrollHeight - list.scrollTop - list.clientHeight < 12);
   };
@@ -68,6 +60,12 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
     inputRef.current?.focus(); // the send button may have had it, and is now disabled
   };
 
+  const askTopic = (topic: string) => {
+    setFollowMessages(true);
+    void send(topic);
+    focusChat(); // the topic buttons are about to disappear
+  };
+
   return (
     <div className="aiw-shell">
       <div className="aiw-bg-fixed" aria-hidden="true">
@@ -77,7 +75,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
       <div className="aiw-topbar">
         <div className="aiw-topbar__meta">
           <div className="aiw-topbar__dot" />
-          <span className="aiw-topbar__label">AI Assistant</span>
+          <span className="aiw-topbar__label">Quick Answers</span>
         </div>
 
         <button type="button" onClick={onClose} className="aiw-inline-close" aria-label="Close chat">
@@ -97,7 +95,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
             tabIndex={0}
           >
             <AnimatePresence initial={false}>
-              {messages.map(({ id, role, text }) => (
+              {messages.map(({ id, role, text, intent }, index) => (
                 <motion.div
                   key={id}
                   initial={{ opacity: 0, y: 14, scale: 0.985 }}
@@ -110,6 +108,8 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
                     <span className="sr-only">{role === "ai" ? "Assistant:" : "You:"}</span>
                     <p className="aiw-message-text">{text}</p>
                   </div>
+                  {intent && <AnswerLink intent={intent} onNavigate={onClose} />}
+                  {role === "ai" && !intent && index === messages.length - 1 && <TopicButtons onSelect={askTopic} />}
                 </motion.div>
               ))}
 
@@ -154,7 +154,7 @@ export function ChatWindow({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <div className={cn("aiw-input-bar", isScrolling && "hide-on-scroll")}>
+        <div className="aiw-input-bar">
           <div className="aiw-input-shell-modern">
             <textarea
               id="portfolio-assistant-input"

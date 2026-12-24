@@ -6,7 +6,7 @@ import { useLocation } from "react-router-dom";
  *
  * Opening moves focus to the current item, or the first one. The menu closes on Escape (focus returns to
  * the trigger), on a press outside, when Tab leaves it, on any page change, and when the screen no longer
- * matches `layoutQuery`, the layout the menu belongs to. "Outside" includes the ASK AI launcher, so a menu
+ * matches `layoutQuery`, the layout the menu belongs to. "Outside" includes the ASK launcher, so a menu
  * and the assistant are never open together.
  */
 export function useDismissableMenu<Panel extends HTMLElement>(layoutQuery: string) {

@@ -32,7 +32,7 @@ test("unfinished home page sections are announced by name, and their content sta
 
 test("every control is at least 24 by 24 pixels", async ({ page }) => {
   await open(page, "#/");
-  await page.getByRole("button", { name: "Ask AI assistant" }).click();
+  await page.getByRole("button", { name: "Ask: quick answers" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   for (const control of await page.locator("a:visible, button:visible, textarea:visible").all()) {
     if (await control.evaluate((element) => element.closest("[inert]") !== null)) continue;

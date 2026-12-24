@@ -21,7 +21,7 @@
   min-height: 100vh;
 }
 
-/* Standalone pages (/about, /projects, ...): start content below the fixed navbar and ASK AI
+/* Standalone pages (/about, /projects, ...): start content below the fixed navbar and ASK
    launcher. Desktop (>= 1024px) is unchanged; phones (<= 640px) use the compact menu button,
    which fits in the same top row, so the same spacing works there too. */
 @media (max-width: 1023px) {

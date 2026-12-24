@@ -4,7 +4,7 @@ import { ChatWindow } from "./ChatWindow";
 import { LauncherButton } from "./LauncherButton";
 import { useModalDialog } from "./useModalDialog";
 
-/** The "ASK AI" button and the chat it opens. Hidden until the intro has finished (`ready`). */
+/** The "ASK" button and the chat it opens. Hidden until the intro has finished (`ready`). */
 export function AIAssistantWidget({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   const [chatKey, setChatKey] = useState(0);
@@ -37,7 +37,7 @@ export function AIAssistantWidget({ ready }: { ready: boolean }) {
               id="portfolio-ai-chat"
               role="dialog"
               aria-modal="true"
-              aria-label="AI Assistant"
+              aria-label="Quick Answers"
               initial={{ opacity: 0, y: 18, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.985 }}

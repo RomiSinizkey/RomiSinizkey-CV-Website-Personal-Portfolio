@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const FOCUSABLE = "button:not(:disabled), textarea, [tabindex='0']";
+const FOCUSABLE = "a[href], button:not(:disabled), textarea, [tabindex='0']";
 
 /**
  * Keyboard behavior of a dialog that covers the page: Escape closes it and Tab stays inside it.

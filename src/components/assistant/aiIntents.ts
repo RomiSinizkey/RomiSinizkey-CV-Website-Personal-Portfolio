@@ -1,4 +1,4 @@
-import type { PageName, SectionName } from "@/data/navigation";
+import type { SectionName } from "@/data/navigation";
 import { profile, socialLink } from "@/data/profile";
 import { publicFile } from "@/lib/publicFile";
 
@@ -10,14 +10,13 @@ export type AiIntentKey =
   | "about"
   | "skills"
   | "languages"
+  | "availability"
   | "resume"
   | "contact"
   | "github";
 
-type IntentAction =
-  | { type: "scrollToSection"; section: SectionName }
-  | { type: "openPage"; page: PageName }
-  | { type: "openLink"; href: string };
+/** Where the visitor can read more: a section of the home page, or an address that opens in a new tab. */
+type IntentTarget = { section: SectionName } | { href: string };
 
 interface AiIntent {
   /** Lowercase words or phrases without punctuation; see detectIntent for how they are matched. */
@@ -26,22 +25,25 @@ interface AiIntent {
   fallbackKeywords?: string[];
   /** Match only when they are the whole message. */
   exactKeywords?: string[];
+  /** Facts come from the profile, so they are never written twice. */
   reply: string;
-  action: IntentAction;
+  target: IntentTarget;
 }
 
-// The contact links (Contact / Resume / LinkedIn / GitHub) are under the hero title.
-const showContactLinks = {
-  reply: "Here’s the contact area.",
-  action: { type: "scrollToSection", section: "home" },
+const contact = {
+  reply: "Email, LinkedIn, GitHub and the resume are in the Contact section.",
+  target: { section: "contact" },
 } satisfies Partial<AiIntent>;
 
-/** An external link, or the contact links when the profile does not have it. */
-function openLink(href: string | undefined, reply: string): Pick<AiIntent, "reply" | "action"> {
-  return href ? { reply, action: { type: "openLink", href } } : showContactLinks;
+/** An external link, or the Contact section when the profile does not have it. */
+function link(href: string | undefined, reply: string): Pick<AiIntent, "reply" | "target"> {
+  return href ? { reply, target: { href } } : contact;
 }
 
-/** What the assistant understands, how it answers and where it takes the visitor. */
+/** The most common questions, offered as buttons. Each is understood like a typed message. */
+export const TOPICS = ["Projects", "Experience", "Skills", "Availability", "Resume", "Contact"];
+
+/** What the assistant understands, how it answers and where the visitor can read more. */
 export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
   home: {
     keywords: [
@@ -57,8 +59,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "to the top",
     ],
     exactKeywords: ["start", "top"],
-    reply: "Taking you back to Home.",
-    action: { type: "scrollToSection", section: "home" },
+    reply: "Home is at the top of the page.",
+    target: { section: "home" },
   },
 
   projects: {
@@ -76,8 +78,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "stuff you built",
     ],
     fallbackKeywords: ["work"],
-    reply: "Got it — taking you to Projects.",
-    action: { type: "scrollToSection", section: "projects" },
+    reply: `Projects: ${profile.projects.map(({ name }) => name).join(", ")}.`,
+    target: { section: "projects" },
   },
 
   experience: {
@@ -95,8 +97,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "resume experience",
       "cv experience",
     ],
-    reply: "Sure — opening Experience.",
-    action: { type: "openPage", page: "experience" },
+    reply: profile.experience.map(({ title, company, years }) => `${title} at ${company}, ${years}.`).join("\n"),
+    target: { section: "experience" },
   },
 
   education: {
@@ -113,8 +115,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "certifications",
       "where did you study",
     ],
-    reply: "Opening Education.",
-    action: { type: "openPage", page: "education" },
+    reply: profile.education.map(({ degree, institution, years }) => `${degree}, ${institution}, ${years}.`).join("\n"),
+    target: { section: "education" },
   },
 
   about: {
@@ -129,8 +131,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "introduction",
     ],
     fallbackKeywords: ["about", "profile"],
-    reply: "Opening About.",
-    action: { type: "openPage", page: "about" },
+    reply: `${profile.fullName}: ${profile.headline.replace(" | ", " and ")}.`,
+    target: { section: "about" },
   },
 
   skills: {
@@ -147,8 +149,8 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "tech",
       "programming",
     ],
-    reply: "Taking you to Skills.",
-    action: { type: "scrollToSection", section: "skills" },
+    reply: profile.skills.map(({ group, items }) => `${group}: ${items.join(", ")}.`).join("\n"),
+    target: { section: "skills" },
   },
 
   languages: {
@@ -163,13 +165,19 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "how is your english",
       "how is your hebrew",
     ],
-    reply: "Languages are next to Education.",
-    action: { type: "scrollToSection", section: "education" },
+    reply: `Spoken languages: ${profile.languages.join(", ")}.`,
+    target: { section: "education" },
+  },
+
+  availability: {
+    keywords: ["available", "availability", "hire", "hiring", "open to work", "internship", "looking for"],
+    reply: `${profile.availability}.`,
+    target: { section: "contact" },
   },
 
   resume: {
     keywords: ["resume", "cv", "c v", "curriculum vitae"],
-    ...openLink(profile.cv && publicFile(profile.cv), "Opening the resume in a new tab."),
+    ...link(profile.cv && publicFile(profile.cv), "The resume is a PDF."),
   },
 
   contact: {
@@ -189,7 +197,7 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "get in touch",
       "where can i reach you",
     ],
-    ...showContactLinks,
+    ...contact,
   },
 
   github: {
@@ -206,6 +214,6 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "code",
       "view code",
     ],
-    ...openLink(socialLink("GitHub"), "Opening GitHub in a new tab."),
+    ...link(socialLink("GitHub"), "The code is on GitHub."),
   },
 };

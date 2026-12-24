@@ -1,7 +1,7 @@
 /* =========================
    MOBILE NAVIGATION (<= 640px)
    The badge row is replaced by a compact 44px menu button between the ROMI logo and the
-   ASK AI launcher; it opens a dropdown with every destination. Tablet/desktop are unchanged.
+   ASK launcher; it opens a dropdown with every destination. Tablet/desktop are unchanged.
    The breakpoint is mirrored in MobileNav.tsx, DesktopNav.tsx and DesktopNav.css.
 ========================= */
 
@@ -15,11 +15,11 @@
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 99999; /* same layer as the desktop navbar: above Under Construction, below ASK AI */
+    z-index: 99999; /* same layer as the desktop navbar: above Under Construction, below ASK */
   }
 }
 
-/* Closed state: a glass button in the same style as the hero buttons, centered on the logo/ASK AI row. */
+/* Closed state: a glass button in the same style as the hero buttons, centered on the logo/ASK row. */
 .mobileNavTrigger {
   position: fixed;
   top: calc(22px + env(safe-area-inset-top));

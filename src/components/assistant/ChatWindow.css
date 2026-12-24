@@ -7,7 +7,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 26px;
+  border: 1px solid var(--surface-line);
+  border-radius: 20px;
   background: transparent;
   box-shadow: 0 26px 70px rgba(0, 0, 0, 0.62);
 }
@@ -21,21 +22,6 @@
   overflow: hidden;
 }
 
-.aiw-bg-fixed::before {
-  content: "AI";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 8rem;
-  font-weight: 900;
-  color: rgba(255, 255, 255, 0.07);
-  letter-spacing: 0.1em;
-  user-select: none;
-  pointer-events: none;
-  z-index: -1;
-}
-
 .aiw-bg-fixed > * {
   position: relative;
   z-index: 0;
@@ -47,17 +33,21 @@
   z-index: 2;
 }
 
-/* TOP BAR: Header area (AI Assistant + close button) */
+/* TOP BAR: Heading and close button */
 
 .aiw-topbar {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 15px 18px;
+  border-bottom: 1px solid #26314c;
+  background: #0e1629;
 }
 
 .aiw-topbar__label {
   color: white;
-  font-size: 0.8rem;
+  font-size: 1rem;
+  font-weight: 650;
 }
 
 /* The padding makes it easy to hit; the negative margin keeps it in place. */
@@ -86,10 +76,10 @@
 .aiw-messages-list {
   height: 100%;
   overflow-y: auto;
-  padding: 6px 12px 90px; /* Prevent overlap with input */
+  padding: 16px 12px 90px; /* Prevent overlap with input */
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
 }
 /* Minimal thin scrollbar (safe version) */
 .aiw-messages-list::-webkit-scrollbar {
@@ -107,6 +97,7 @@
 
 .aiw-message-row {
   display: flex;
+  flex-wrap: wrap;
 }
 
 .aiw-message-row.is-user {
@@ -114,7 +105,7 @@
 }
 
 .aiw-message-bubble {
-  max-width: 74%;
+  max-width: 86%;
   min-width: 0;
 
   padding: 10px 13px;
@@ -134,18 +125,45 @@
   word-break: break-word;
   overflow-wrap: anywhere;
 
-  font-size: 0.94rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
 .aiw-message-bubble.is-ai {
-  background: rgba(255, 255, 255, 0.05);
+  background: #18223c;
   color: white;
 }
 
 .aiw-message-bubble.is-user {
-  background: #f3f3f3;
-  color: black;
+  background: var(--brand);
+  color: #0b1020;
+}
+
+/* Buttons and links below a message. */
+.aiw-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.aiw-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #55658a;
+  border-radius: 999px;
+  background: #0e1629;
+  color: #e6ecf8;
+  font-size: 15px;
+  font-weight: 550;
+  transition: border-color 200ms ease;
+}
+
+.aiw-option:hover {
+  border-color: var(--brand);
 }
 
 /* Three dots while the assistant is replying, in a bubble as tall as one line of text. */
@@ -153,7 +171,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: calc(0.94rem * 1.45 + 20px);
+  min-height: calc(1rem * 1.45 + 20px);
 }
 
 .aiw-typing-dot {
@@ -213,17 +231,6 @@
   right: 10px;
   bottom: 10px;
   z-index: 20;
-
-  /* Dimmed by default so the input is still visible on touch screens; full opacity on hover/focus. */
-  opacity: 0.75;
-  transform: translateY(10px);
-}
-
-/* Show input on hover */
-.aiw-shell:hover .aiw-input-bar,
-.aiw-input-bar:focus-within {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .aiw-input-shell-modern {
@@ -233,7 +240,7 @@
   border-radius: 999px;
   background: rgba(10, 10, 10, 0.75);
   backdrop-filter: blur(18px);
-  padding: 8px;
+  padding: 8px 8px 8px 18px;
   overflow: hidden;
 }
 
@@ -317,18 +324,11 @@
   }
 }
 
-/* Input bar hidden while the chat is scrolling */
-.aiw-input-bar.hide-on-scroll {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transition: opacity 0.25s;
-}
-
 /* MOBILE ADJUSTMENTS */
 
 @media (max-width: 640px) {
   .aiw-shell {
-    border-radius: 22px;
+    border-radius: 18px;
   }
 
   .aiw-input-bar {
@@ -337,5 +337,5 @@
 }
 
 .aiw-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.65); /* ~4.9:1 even while the input bar is dimmed to 0.75 */
+  color: rgba(255, 255, 255, 0.65);
 }

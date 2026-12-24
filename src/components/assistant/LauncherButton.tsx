@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { cn } from "@/lib/cn";
 import "./LauncherButton.css";
 
-const LETTERS = Array.from("ASK AI");
-const LETTER_INDEXES = LETTERS.flatMap((letter, index) => (letter === " " ? [] : [index]));
+const LETTERS = Array.from("ASK");
 
-/** The floating "ASK AI" button. One letter at a time fills with orange; hovering fills all of them. With reduced motion only hovering does. */
+/** The floating "ASK" button. One letter at a time fills with orange; hovering fills all of them. With reduced motion only hovering does. */
 export function LauncherButton({ onOpen, autoFocus }: { onOpen: () => void; autoFocus: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -16,7 +16,7 @@ export function LauncherButton({ onOpen, autoFocus }: { onOpen: () => void; auto
     if (!isCycling) return;
 
     const interval = setInterval(() => {
-      setActiveIndex((current) => LETTER_INDEXES[(LETTER_INDEXES.indexOf(current) + 1) % LETTER_INDEXES.length]);
+      setActiveIndex((current) => (current + 1) % LETTERS.length);
     }, 1600);
 
     return () => clearInterval(interval);
@@ -28,28 +28,19 @@ export function LauncherButton({ onOpen, autoFocus }: { onOpen: () => void; auto
         type="button"
         onClick={onOpen}
         className="aiw-launcher-button aiw-launcher-animated"
-        aria-label="Ask AI assistant"
+        aria-label="Ask: quick answers"
         aria-haspopup="dialog"
         autoFocus={autoFocus}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
         <span className="aiw-launcher-text" aria-hidden="true">
-          {LETTERS.map((letter, index) => {
-            const isSpace = letter === " ";
-            const isActive = isCycling && index === activeIndex;
-
-            return (
-              <span key={index} className={`aiw-launcher-letter${isSpace ? " is-space" : ""}${isActive ? " active" : ""}`}>
-                {!isSpace && (
-                  <span className="aiw-launcher-letter-fill" aria-hidden="true">
-                    {letter}
-                  </span>
-                )}
-                <span className="aiw-launcher-letter-base">{isSpace ? "\u00A0" : letter}</span>
-              </span>
-            );
-          })}
+          {LETTERS.map((letter, index) => (
+            <span key={letter} className={cn("aiw-launcher-letter", isCycling && index === activeIndex && "active")}>
+              <span className="aiw-launcher-letter-fill">{letter}</span>
+              <span className="aiw-launcher-letter-base">{letter}</span>
+            </span>
+          ))}
         </span>
       </button>
     </div>

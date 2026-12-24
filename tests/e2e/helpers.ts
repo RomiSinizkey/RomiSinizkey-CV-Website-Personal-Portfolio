@@ -100,7 +100,7 @@ export async function expectAbout(page: Page) {
 }
 
 export async function askAssistant(page: Page, question: string) {
-  await page.getByRole("button", { name: "Ask AI assistant" }).click();
+  await page.getByRole("button", { name: "Ask: quick answers" }).click();
   const input = page.getByPlaceholder("Ask something...");
   await input.fill(question);
   await input.press("Enter");
