@@ -96,7 +96,7 @@ export async function expectHome(page: Page) {
 }
 
 export async function expectAbout(page: Page) {
-  await expect(page.getByRole("heading", { level: 1, name: /Get to know/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "About Me" })).toBeVisible();
 }
 
 export async function askAssistant(page: Page, question: string) {
@@ -111,7 +111,7 @@ export async function clickNavItem(page: Page, name: string, isPhone: boolean) {
   const nav = page.getByRole("navigation", { name: "Primary" });
   if (isPhone) {
     await page.getByRole("button", { name: "Navigation menu" }).click();
-  } else if (["Education", "About"].includes(name)) {
+  } else if (["Education", "About", "Contact"].includes(name)) {
     await nav.getByRole("button", { name: /^More/ }).click();
   }
   await nav.getByRole("link", { name }).click();

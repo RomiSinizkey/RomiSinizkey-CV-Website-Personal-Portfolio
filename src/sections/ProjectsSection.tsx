@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { SECTIONS, sectionTitle } from "@/data/navigation";
 import { profile, type ProjectItem } from "@/data/profile";
+import { publicFile } from "@/lib/publicFile";
 import { SectionLayout } from "./SectionLayout";
 import "./ProjectsSection.css";
 
@@ -17,10 +18,11 @@ export function ProjectsSection({ embedded = false }: { embedded?: boolean }) {
 }
 
 function ProjectCard({ project, headingLevel: Heading }: { project: ProjectItem; headingLevel: "h2" | "h3" }) {
-  const { name, desc, tech, link } = project;
+  const { name, desc, tech, link, image } = project;
 
   return (
     <article className="card project-card">
+      {image && <img src={publicFile(image.file)} alt={image.alt} loading="lazy" className="project-image" />}
       <div className="project-body">
         <Heading className="card-title">{name}</Heading>
         <p>{desc}</p>

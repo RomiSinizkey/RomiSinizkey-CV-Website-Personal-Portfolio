@@ -4,7 +4,7 @@ import {
 } from "./helpers";
 
 for (const from of ["#/", "#/about"]) {
-  for (const name of ["Projects", "Experience", "Skills", "Education", "About"]) {
+  for (const name of ["Projects", "Experience", "Skills", "Education", "About", "Contact"]) {
     test(`navbar: ${name} from ${from}`, async ({ page, isPhone }) => {
       await open(page, from);
       await clickNavItem(page, name, isPhone);
@@ -226,6 +226,7 @@ test("every section is highlighted in turn while scrolling, also where sections 
 for (const [width, height] of [[1280, 800], [900, 1440]]) {
   test(`navbar highlights each clicked section on a screen ${height} pixels high`, async ({ page, isPhone }) => {
     test.skip(isPhone, "about the desktop bar");
+    test.slow(); // one smooth scroll per section
     await page.setViewportSize({ width, height });
     await open(page, "#/");
     const names = await page.locator("nav.pillNav a").evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
@@ -242,7 +243,7 @@ test("navbar menu works with the keyboard and closes with Escape or an outside c
   await open(page, "#/");
   const trigger = page.getByRole("button", isPhone ? { name: "Navigation menu" } : { name: /^More/ });
   const firstItem = page.getByRole("link", { name: isPhone ? "Home" : "Education" });
-  const lastItem = page.getByRole("link", { name: "About" });
+  const lastItem = page.getByRole("navigation").getByRole("link", { name: "Contact" });
 
   await trigger.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");

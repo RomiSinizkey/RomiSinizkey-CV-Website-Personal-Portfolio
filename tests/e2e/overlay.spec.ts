@@ -14,7 +14,7 @@ for (const name of ["Projects", "Experience", "Skills", "Education"]) {
 
 test("finished sections are not covered", async ({ page, isPhone }) => {
   await open(page, "#/");
-  for (const name of ["About", "Home"]) {
+  for (const name of ["About", "Contact", "Home"]) {
     await clickNavItem(page, name, isPhone);
     await expect(page.locator(overlay)).toHaveCount(0);
     await expect(page.locator(`#${name.toLowerCase()}-section`)).not.toHaveAttribute("inert");

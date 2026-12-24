@@ -10,7 +10,8 @@
   }
 }
 
-.project-card {
+/* Two classes, to win over .card whichever stylesheet loads last. The padding is on .project-body, below the image. */
+.card.project-card {
   position: relative;
   display: flex;
   flex-direction: column;

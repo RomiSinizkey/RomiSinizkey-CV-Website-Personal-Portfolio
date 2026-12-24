@@ -19,6 +19,8 @@ export type ProjectItem = {
   desc: string;
   tech: string[];
   link?: string;
+  /** A real screenshot from public/, 16:9. Cards look complete without one. */
+  image?: { file: string; alt: string };
 };
 
 export type Profile = {

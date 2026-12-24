@@ -2,7 +2,7 @@ import { expect, expectAtSection, expectHome, open, scrollEnd, test } from "./he
 
 const routes = [
   { hash: "#/", heading: "Romi Sinizkey", tabTitle: "Romi Sinizkey — Software Developer | Computer Science Student" },
-  { hash: "#/about", heading: /Get to know/, tabTitle: "About — Romi Sinizkey" },
+  { hash: "#/about", heading: "About Me", tabTitle: "About — Romi Sinizkey" },
   { hash: "#/projects", heading: "Projects", tabTitle: "Projects — Romi Sinizkey" },
   { hash: "#/education", heading: "Education", tabTitle: "Education — Romi Sinizkey" },
   { hash: "#/experience", heading: "Experience", tabTitle: "Experience — Romi Sinizkey" },
@@ -32,12 +32,21 @@ for (const hash of ["#/nope", "#/about/nope"]) {
   });
 }
 
-for (const name of ["About", "Skills"]) {
+for (const name of ["About", "Skills", "Contact"]) {
   test(`#${name.toLowerCase()}-section link opens that section`, async ({ page }) => {
     await open(page, `#${name.toLowerCase()}-section`);
     await expectAtSection(page, name);
   });
 }
+
+test("the Contact section has the published links, and no phone number is shown", async ({ page }) => {
+  await open(page, "#contact-section");
+  const links = page.locator("#contact-section a");
+  await expect(links).toHaveText(["Resume", "Email", "LinkedIn", "GitHub"]);
+  const addresses = (selector: string) => page.locator(`${selector} a`).evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+  expect(await addresses("#contact-section"), "the same as in the hero").toEqual(await addresses("#home-section .homeQuickLinks"));
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+});
 
 test("#languages-section, now part of Education, still opens the right place", async ({ page }) => {
   await open(page, "#languages-section");

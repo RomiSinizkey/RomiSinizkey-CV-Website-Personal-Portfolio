@@ -22,11 +22,12 @@ test("unfinished home page sections are announced by name, and their content sta
     "Experience",
     "Technical Skills",
     "Education and Languages",
-    /^Get to know/,
+    "About Me",
+    "Contact",
   ]);
   await expect(page.getByText("This section is under construction.")).toHaveCount(4);
-  // Only the four links in the hero.
-  await expect(reachable(page, "link")).toHaveCount(4);
+  // Only the four links in the hero, and the same four in Contact.
+  await expect(reachable(page, "link")).toHaveCount(8);
 });
 
 test("every control is at least 24 by 24 pixels", async ({ page }) => {

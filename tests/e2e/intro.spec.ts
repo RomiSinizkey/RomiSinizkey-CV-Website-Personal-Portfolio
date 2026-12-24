@@ -73,8 +73,8 @@ test("the intro plays once per tab", async ({ page }) => {
   await expect(page.locator(intro)).toHaveCount(0);
 });
 
-test("the page appears even if an image never finishes loading", async ({ page }) => {
-  await page.route("**/portrait.jpg", () => {}); // never answered
+test("the page appears even if the font never finishes loading", async ({ page }) => {
+  await page.route("**/*.woff2", () => {}); // never answered
   await page.goto("./#/about", { waitUntil: "commit" });
   await expect(page.locator(intro)).toBeVisible();
   await expect(page.locator(content)).toBeVisible({ timeout: 3000 });

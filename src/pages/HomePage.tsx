@@ -9,6 +9,7 @@ import { ScrollHint } from "@/components/hero/ScrollHint";
 import { isUnderConstruction, SECTION_NAMES, sectionId, sectionTitle, type SectionName } from "@/data/navigation";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { AboutSection } from "@/sections/AboutSection";
+import { ContactSection } from "@/sections/ContactSection";
 import { EducationSection } from "@/sections/EducationSection";
 import { ExperienceSection } from "@/sections/ExperienceSection";
 import { ProjectsSection } from "@/sections/ProjectsSection";
@@ -26,15 +27,12 @@ type ContentSection = Exclude<SectionName, "home">;
 const contentSections = SECTION_NAMES.filter((name): name is ContentSection => name !== "home");
 
 const SECTION_CONTENT: Record<ContentSection, ReactNode> = {
-  about: (
-    <div className="mx-auto w-full max-w-7xl">
-      <AboutSection embedded />
-    </div>
-  ),
   projects: <ProjectsSection embedded />,
-  education: <EducationSection embedded />,
   experience: <ExperienceSection embedded />,
   skills: <SkillsSection />,
+  education: <EducationSection embedded />,
+  about: <AboutSection embedded />,
+  contact: <ContactSection />,
 };
 
 /**
@@ -81,7 +79,8 @@ function useScrollToLinkedSection() {
     // "POP", but still scrolls to the section.
     if (navigationType === "POP" && !isInitialEntry) return;
 
-    requestAnimationFrame(() => scrollToSection(target));
+    // The font changes how text wraps, and with it where every section starts, so measure once it is there.
+    requestAnimationFrame(() => void document.fonts.ready.then(() => scrollToSection(target)));
   }, [location.state, navigationType, isInitialEntry]);
 }
 

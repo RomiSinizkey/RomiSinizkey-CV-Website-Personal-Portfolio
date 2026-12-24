@@ -29,6 +29,7 @@ const sections = {
     underConstruction: true,
   },
   about: { label: "About", title: "About Me", route: "/about", inMoreMenu: true },
+  contact: { label: "Contact", inMoreMenu: true },
 } satisfies Record<string, SectionInfo>;
 
 export type SectionName = keyof typeof sections;

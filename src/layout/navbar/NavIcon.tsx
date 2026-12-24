@@ -8,6 +8,7 @@ const ICON_PATHS: Record<SectionName, string> = {
   education: "m3 8 9-5 9 5-9 5-9-5Zm3 3.5v4.2c0 .8.48 1.52 1.22 1.83L12 20l4.78-2.47A2.05 2.05 0 0 0 18 15.7v-4.2",
   experience: "M12 3 4 14h5l-1 7 8-11h-5l1-7Z",
   skills: "m14.7 6.3 3 3M5 19l4.25-1 8.84-8.84a1.5 1.5 0 0 0 0-2.12l-1.13-1.13a1.5 1.5 0 0 0-2.12 0L6 14.75 5 19Z",
+  contact: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.5L12 13l8.5-6.5",
 };
 
 export function NavIcon({ section }: { section: SectionName }) {
