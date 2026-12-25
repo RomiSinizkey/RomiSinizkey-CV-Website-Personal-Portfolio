@@ -10,8 +10,14 @@ export type EducationItem = {
 export type ExperienceItem = {
   title: string;
   company: string;
-  years?: string;
+  /** The kind of employment, when it is not a regular job. */
+  type?: string;
+  years: string;
+  /** One sentence, always visible. */
+  summary: string;
+  /** Visible once the card is opened. */
   bullets: string[];
+  tech: string[];
 };
 
 export type ProjectItem = {
@@ -74,15 +80,26 @@ export const profile: Profile = {
   ],
   experience: [
     {
-      title: "Full Stack Engineer",
+      title: "Full-Stack Developer",
       company: "Bridgify",
-      years: "Dec 2025 (Temporary)",
+      type: "Academic Internship",
+      years: "Dec 2025 – Apr 2026",
+      summary: "Contributed to the development and improvement of a production platform at a travel-tech company.",
       bullets: [
-        "Built both frontend and backend features on a live production platform, including UIs with React and server-side logic with Python",
-        "Designed, developed, and improved system components, and integrated new features into existing systems",
-        "Collaborated closely with the development team on feature development, debugging, and maintaining production-quality code"
-      ]
-    }
+        "Developed new full-stack features as part of the development team.",
+        "Contributed to setting up a new environment for onboarding new customers.",
+        "Reviewed existing code to identify quality issues and code duplication.",
+      ],
+      tech: ["React", "TypeScript", "Python", "Django", "REST APIs", "Git"],
+    },
+    {
+      title: "Computer Science Tutor",
+      company: "Jerusalem Multidisciplinary College",
+      years: "2024 – 2025",
+      summary: "Tutored students in OOP, Data Structures, C++, and Python.",
+      bullets: ["Covered assignments, debugging, and exam prep."],
+      tech: ["C++", "Python"],
+    },
   ],
   skills: [
     { group: "Frontend", items: ["React", "TypeScript", "JavaScript", "Vite"] },

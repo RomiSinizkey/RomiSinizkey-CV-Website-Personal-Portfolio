@@ -97,7 +97,9 @@ export const AI_INTENTS: Record<AiIntentKey, AiIntent> = {
       "resume experience",
       "cv experience",
     ],
-    reply: profile.experience.map(({ title, company, years }) => `${title} at ${company}, ${years}.`).join("\n"),
+    reply: profile.experience
+      .map(({ title, company, type, years }) => `${title} at ${company}${type ? ` (${type.toLowerCase()})` : ""}, ${years}.`)
+      .join("\n"),
     target: { section: "experience" },
   },
 

@@ -49,6 +49,7 @@ Three ideas explain most of the code:
 │       ├── helpers.ts
 │       ├── routes.spec.ts
 │       ├── navigation.spec.ts
+│       ├── experience.spec.ts
 │       ├── assistant.spec.ts
 │       ├── intro.spec.ts
 │       ├── accessibility.spec.ts
@@ -126,7 +127,7 @@ Three ideas explain most of the code:
 | `AboutSection.tsx` | Summary, quick facts and ID badge |
 | `ProjectsSection.tsx` | Project cards |
 | `EducationSection.tsx` | Education, with the spoken languages |
-| `ExperienceSection.tsx` | Jobs |
+| `ExperienceSection.tsx` | Jobs, on a timeline with cards that open |
 | `SkillsSection.tsx`, `ContactSection.tsx` | Home page only. Contact repeats the hero's `QuickLinks` |
 | **layout/** | |
 | `RootLayout.tsx` | Background, cursor, progress bar, navbar, assistant and overlay around each page; opens new pages at the top; sets the tab title |
@@ -427,8 +428,9 @@ sentence shown in search results. The picture in link previews, `public/og-image
 
 ### Update professional experience
 
-Edit `experience` in `src/data/profile.ts`, newest first. The first entry also appears in the About section as
-"Former: … (temporary)". That wording is in `QuickFacts` in `AboutSection.tsx`; change it if it no longer fits.
+Edit `experience` in `src/data/profile.ts`, newest first. `summary` and `tech` are always visible; `bullets` show when
+the card is open, as the first one is from the start. The assistant lists every role. The first entry also appears in the
+About section as "Former: …"; that word is in `QuickFacts` in `AboutSection.tsx`, so change it for a current job.
 
 ### Add a technical skill
 
