@@ -153,7 +153,7 @@ The assistant's files are described in [section 7](#7-assistant).
 ## 4. Startup and rendering
 
 1. `index.html` loads `main.tsx`, which renders `App` inside `HashRouter`.
-2. `LogoLoader` plays for one second. The page is already rendered behind it but hidden.
+2. `LogoLoader` plays for two and a half seconds. The page is already rendered behind it but hidden.
 3. When the intro ends, `App` sets `ready`. The page becomes visible and the assistant button appears.
 4. `RootLayout` stays in place while visitors move between pages; only the page inside it changes.
 
@@ -192,7 +192,7 @@ Each entry in `navigation.ts` has a `label`, for the navbar and browser tab, and
 |---|---|
 | `title` | A longer heading above the content |
 | `route` | The section also has its own page |
-| `inMoreMenu` | On desktop, listed under "More" |
+| `inMoreMenu` | On desktop, listed under "More". The bar has room for four links on the narrowest tablets |
 | `underConstruction` | Covered and not clickable on the published site |
 
 The order of entries is the order on the home page and in the navbar.
@@ -226,7 +226,8 @@ touch or keyboard. Do not end the hold on any other `scrollend`: Firefox can rep
 new click.
 
 **Overlay.** It shows while unfinished sections together fill more than a third of the screen, not counting the outer tenth
-at the top and bottom. They are added up because several short ones can be in view at once.
+at the top and bottom. They are added up because several short ones can be in view at once. Finished sections are at least 70%
+of the screen high (`.section-finished`); shorter ones would be covered because of their unfinished neighbors.
 
 ## 6. Component hierarchy
 

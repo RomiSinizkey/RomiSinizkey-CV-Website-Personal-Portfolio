@@ -3,6 +3,19 @@ import {
   scrollEnd, test,
 } from "./helpers";
 
+test("the home page and the navbar list the sections in the same order, with About first after the hero", async ({ page }) => {
+  await open(page, "#/");
+  const order = ["home", "about", "projects", "experience", "skills", "education", "contact"].map((name) => `${name}-section`);
+  const onPage = page.locator("#main-content section[id$='-section']");
+  expect(await onPage.evaluateAll((sections) => sections.map(({ id }) => id))).toEqual(order);
+  for (const menu of [".pillNav", "nav:not(.pillNav)"]) {
+    const links = page.locator(`${menu} a[href$='-section']`);
+    expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!.slice(1)))).toEqual(order);
+  }
+  const inBar = page.locator(".pillList > li > a");
+  expect(await inBar.evaluateAll((all) => all.map((link) => link.getAttribute("href")!))).toContain("#about-section");
+});
+
 for (const from of ["#/", "#/about"]) {
   for (const name of ["Projects", "Experience", "Skills", "Education", "About", "Contact"]) {
     test(`navbar: ${name} from ${from}`, async ({ page, isPhone }) => {
@@ -18,6 +31,7 @@ for (const name of ["Skills", "Experience"]) {
     test.skip(isPhone, "phones have no modifier keys");
     await open(page, "#/");
 
+    if (name === "Skills") await page.getByRole("button", { name: /^More/ }).click();
     const newTab = context.waitForEvent("page");
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }).click({ modifiers: ["ControlOrMeta"] });
     const tab = await newTab;
@@ -242,7 +256,7 @@ for (const [width, height] of [[1280, 800], [900, 1440]]) {
 test("navbar menu works with the keyboard and closes with Escape or an outside click", async ({ page, isPhone }) => {
   await open(page, "#/");
   const trigger = page.getByRole("button", isPhone ? { name: "Navigation menu" } : { name: /^More/ });
-  const firstItem = page.getByRole("link", { name: isPhone ? "Home" : "Education" });
+  const firstItem = page.getByRole("link", { name: isPhone ? "Home" : "Skills" });
   const lastItem = page.getByRole("navigation").getByRole("link", { name: "Contact" });
 
   await trigger.press("Enter");

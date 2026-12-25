@@ -18,9 +18,11 @@ type SectionInfo = {
  */
 const sections = {
   home: { label: "Home", route: "/" },
+  about: { label: "About", title: "About Me", route: "/about" },
   projects: { label: "Projects", title: "Featured Projects", route: "/projects", underConstruction: true },
   experience: { label: "Experience", route: "/experience", underConstruction: true },
-  skills: { label: "Skills", title: "Technical Skills", underConstruction: true },
+  // In "More" because the bar has no room for a fifth link on the narrowest tablets.
+  skills: { label: "Skills", title: "Technical Skills", inMoreMenu: true, underConstruction: true },
   education: {
     label: "Education",
     title: "Education and Languages",
@@ -28,7 +30,6 @@ const sections = {
     inMoreMenu: true,
     underConstruction: true,
   },
-  about: { label: "About", title: "About Me", route: "/about", inMoreMenu: true },
   contact: { label: "Contact", inMoreMenu: true },
 } satisfies Record<string, SectionInfo>;
 

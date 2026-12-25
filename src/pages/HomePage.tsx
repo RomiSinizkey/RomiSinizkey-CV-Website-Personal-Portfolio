@@ -6,7 +6,10 @@ import { HeroTitle } from "@/components/hero/HeroTitle";
 import { NameLogo } from "@/components/hero/NameLogo";
 import { QuickLinks } from "@/components/hero/QuickLinks";
 import { ScrollHint } from "@/components/hero/ScrollHint";
-import { isUnderConstruction, SECTION_NAMES, sectionId, sectionTitle, type SectionName } from "@/data/navigation";
+import {
+  isUnderConstruction, SECTION_NAMES, SECTIONS, sectionId, sectionTitle, type SectionName,
+} from "@/data/navigation";
+import { cn } from "@/lib/cn";
 import { scrollToSection } from "@/lib/scrollToSection";
 import { AboutSection } from "@/sections/AboutSection";
 import { ContactSection } from "@/sections/ContactSection";
@@ -27,11 +30,11 @@ type ContentSection = Exclude<SectionName, "home">;
 const contentSections = SECTION_NAMES.filter((name): name is ContentSection => name !== "home");
 
 const SECTION_CONTENT: Record<ContentSection, ReactNode> = {
+  about: <AboutSection embedded />,
   projects: <ProjectsSection embedded />,
   experience: <ExperienceSection embedded />,
   skills: <SkillsSection />,
   education: <EducationSection embedded />,
-  about: <AboutSection embedded />,
   contact: <ContactSection />,
 };
 
@@ -122,7 +125,7 @@ export function HomePage() {
             // Unfinished sections are always inert (no focus, clicks or screen readers), not only while the
             // overlay shows, so Tab can never slip into them from Home or About.
             inert={isUnderConstruction(name)}
-            className="section"
+            className={cn("section", !SECTIONS[name].underConstruction && "section-finished")}
           >
             {SECTION_CONTENT[name]}
           </section>
