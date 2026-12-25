@@ -44,6 +44,13 @@ test("answers do not contain the email address or phone number", () => {
   expect(answers).not.toMatch(/\d{3}[ -]?\d{3,}/);
 });
 
+test("the experience answer names every role with its dates", () => {
+  expect(AI_INTENTS.experience.reply).toBe(
+    "Full-Stack Developer at Bridgify (academic internship), Dec 2025 – Apr 2026.\n" +
+      "Computer Science Tutor at Jerusalem Multidisciplinary College, 2024 – 2025."
+  );
+});
+
 describe("no intent", () => {
   test.each(unrelatedPhrases)("%j", (phrase) => {
     expect(detectIntent(phrase)).toBeNull();

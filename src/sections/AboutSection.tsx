@@ -27,7 +27,7 @@ function QuickFacts() {
   const facts: [LucideIcon, string | undefined][] = [
     [MapPin, profile.location],
     [GraduationCap, education?.degree],
-    [History, pastRole && `Former: ${pastRole.title} @ ${pastRole.company} (temporary)`],
+    [History, pastRole && `Former: ${pastRole.title} @ ${pastRole.company}${pastRole.type ? ` (${pastRole.type.toLowerCase()})` : ""}`],
     [Rocket, profile.availability],
   ];
 

@@ -49,6 +49,7 @@ Three ideas explain most of the code:
 │       ├── helpers.ts
 │       ├── routes.spec.ts
 │       ├── navigation.spec.ts
+│       ├── experience.spec.ts
 │       ├── assistant.spec.ts
 │       ├── intro.spec.ts
 │       ├── accessibility.spec.ts
@@ -126,7 +127,7 @@ Three ideas explain most of the code:
 | `AboutSection.tsx` | Summary, quick facts and ID badge |
 | `ProjectsSection.tsx` | Project cards |
 | `EducationSection.tsx` | Education, with the spoken languages |
-| `ExperienceSection.tsx` | Jobs |
+| `ExperienceSection.tsx` | Jobs, on a timeline with cards that open |
 | `SkillsSection.tsx`, `ContactSection.tsx` | Home page only. Contact repeats the hero's `QuickLinks` |
 | **layout/** | |
 | `RootLayout.tsx` | Background, cursor, progress bar, navbar, assistant and overlay around each page; opens new pages at the top; sets the tab title |
@@ -427,8 +428,9 @@ sentence shown in search results. The picture in link previews, `public/og-image
 
 ### Update professional experience
 
-Edit `experience` in `src/data/profile.ts`, newest first. The first entry also appears in the About section as
-"Former: … (temporary)". That wording is in `QuickFacts` in `AboutSection.tsx`; change it if it no longer fits.
+Edit `experience` in `src/data/profile.ts`, newest first. `summary` and `tech` are always visible; `bullets` show when
+the card is open, as the first one is from the start. The assistant lists every role. The first entry also appears in the
+About section as "Former: …"; that word is in `QuickFacts` in `AboutSection.tsx`, so change it for a current job.
 
 ### Add a technical skill
 
@@ -506,3 +508,17 @@ npx playwright show-trace <file>      # inspect a failure; the path is in the ou
 ```
 
 If you changed the site, run `npm run build` before using `npx playwright test` directly.
+
+## 14. Planned, not built
+
+Ideas for a later phase. Each needs a design and approval before any work.
+
+### Company Showcase in Experience
+
+An addition to a role's card: a real preview of the company's public website, a link to it, and a subtle hover effect.
+
+- The preview is a picture of public pages only, never of internal or customer screens. Check first that the company allows
+  its use, and replace it when the website changes.
+- Use a stored, compressed picture with a fixed size and a text alternative. Embedding the live website would slow the page
+  down, and many websites block it.
+- Hover effects also work with keyboard focus, and stay still with reduced motion. Phones show the same content without them.
