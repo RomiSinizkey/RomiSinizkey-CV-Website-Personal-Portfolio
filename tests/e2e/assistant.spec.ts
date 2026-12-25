@@ -152,6 +152,20 @@ test("one tap reaches the input and the send button on a phone", async ({ page, 
   await expectAtSection(page, "About");
 });
 
+test("the heading is one compact bar, and its close button stays easy to hit", async ({ page }) => {
+  await open(page, "#/");
+  await page.getByRole("button", { name: "Ask: quick answers" }).click();
+  const close = page.getByRole("button", { name: "Close chat" });
+  await close.click({ trial: true }); // waits until the opening animation has ended
+  const button = (await close.boundingBox())!;
+  expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(44);
+  expect((await page.locator(".aiw-topbar").boundingBox())!.height).toBeLessThanOrEqual(40);
+
+  // Its lower edge reaches below the bar, and must not be under the messages.
+  await page.mouse.click(button.x + button.width / 2, button.y + button.height - 3);
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
 test("closes with a click outside", async ({ page }) => {
   await open(page, "#/");
   await page.getByRole("button", { name: "Ask: quick answers" }).click();
