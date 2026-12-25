@@ -41,6 +41,7 @@ Three ideas explain most of the code:
 ├── public/                        Published as is
 │   ├── Romi_cv.pdf
 │   ├── favicon.svg, og-image.png
+│   ├── profile-photo.webp        On the ID badge in About Me
 │   └── images/portrait.jpg       Not used at the moment
 ├── tests/
 │   ├── unit/detectIntent.test.ts, metadata.test.ts
@@ -438,6 +439,10 @@ Three groups fill one row on desktop; a fourth starts a new row.
 ### Replace the resume PDF
 
 Replace `public/Romi_cv.pdf` and keep the name. For a different name, also update `cv` in `profile.ts`.
+
+### Replace the profile photo
+
+Replace `public/profile-photo.webp` with a square picture of about 480 × 480 pixels, without metadata, and keep the name.
 
 ### Add a section, with or without its own page
 

@@ -39,6 +39,17 @@ for (const name of ["About", "Skills", "Contact"]) {
   });
 }
 
+for (const hash of ["#/", "#/about"]) {
+  test(`the ID badge shows the profile photo on ${hash}`, async ({ page }) => {
+    await open(page, hash);
+    const photo = page.getByRole("img", { name: "Portrait of Romi Sinizkey" });
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(480);
+    const { width, height } = await photo.evaluate((image: HTMLElement) => ({ width: image.offsetWidth, height: image.offsetHeight }));
+    expect([width, height], "fills the circle").toEqual([86, 86]);
+  });
+}
+
 test("the Contact section has the published links, and no phone number is shown", async ({ page }) => {
   await open(page, "#contact-section");
   const links = page.locator("#contact-section a");

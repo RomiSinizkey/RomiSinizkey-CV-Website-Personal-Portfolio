@@ -1,7 +1,8 @@
-import { GraduationCap, History, MapPin, Rocket, User, type LucideIcon } from "lucide-react";
+import { GraduationCap, History, MapPin, Rocket, type LucideIcon } from "lucide-react";
 import { sectionTitle } from "@/data/navigation";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/cn";
+import { publicFile } from "@/lib/publicFile";
 import { SectionLayout } from "./SectionLayout";
 import "./AboutSection.css";
 
@@ -55,7 +56,7 @@ function IdBadge({ hangsFromHeading }: { hangsFromHeading: boolean }) {
       <div className="idBadgeCard">
         <div className="idBadgeHole" />
         <div className="idBadgePhoto">
-          <User size={42} aria-hidden="true" />
+          <img src={publicFile("profile-photo.webp")} alt={`Portrait of ${profile.fullName}`} width={480} height={480} />
         </div>
         <p className="idBadgeName">{profile.fullName}</p>
         <p className="idBadgeRole">{profile.role}</p>
