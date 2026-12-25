@@ -20,7 +20,7 @@ const sections = {
   home: { label: "Home", route: "/" },
   about: { label: "About", title: "About Me", route: "/about" },
   projects: { label: "Projects", title: "Featured Projects", route: "/projects", underConstruction: true },
-  experience: { label: "Experience", route: "/experience", underConstruction: true },
+  experience: { label: "Experience", route: "/experience" },
   // In "More" because the bar has no room for a fifth link on the narrowest tablets.
   skills: { label: "Skills", title: "Technical Skills", inMoreMenu: true, underConstruction: true },
   education: {

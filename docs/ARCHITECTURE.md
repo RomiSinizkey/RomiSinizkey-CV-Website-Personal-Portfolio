@@ -508,3 +508,17 @@ npx playwright show-trace <file>      # inspect a failure; the path is in the ou
 ```
 
 If you changed the site, run `npm run build` before using `npx playwright test` directly.
+
+## 14. Planned, not built
+
+Ideas for a later phase. Each needs a design and approval before any work.
+
+### Company Showcase in Experience
+
+An addition to a role's card: a real preview of the company's public website, a link to it, and a subtle hover effect.
+
+- The preview is a picture of public pages only, never of internal or customer screens. Check first that the company allows
+  its use, and replace it when the website changes.
+- Use a stored, compressed picture with a fixed size and a text alternative. Embedding the live website would slow the page
+  down, and many websites block it.
+- Hover effects also work with keyboard focus, and stay still with reduced motion. Phones show the same content without them.

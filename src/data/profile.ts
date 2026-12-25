@@ -86,7 +86,7 @@ export const profile: Profile = {
       years: "Dec 2025 – Apr 2026",
       summary: "Contributed to the development and improvement of a production platform at a travel-tech company.",
       bullets: [
-        "Developed new full-stack features as part of the development team.",
+        "Developed new full-stack features as part of the development team, including work on customer order search.",
         "Contributed to setting up a new environment for onboarding new customers.",
         "Reviewed existing code to identify quality issues and code duplication.",
       ],

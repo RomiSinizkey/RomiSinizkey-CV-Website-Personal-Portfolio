@@ -1,18 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, jumpTo, open, test } from "./helpers";
 
-const pages = { "the home page": "#/", "its own page": "#/experience" };
-
-/**
- * The section is unfinished on the published site, so it is covered and inert there. This lifts the cover in the
- * test's own browser only. Not needed once Experience is no longer under construction.
- */
-async function openUncovered(page: Page, hash: string) {
-  await open(page, hash);
-  await page.addStyleTag({ content: ".under-construction-overlay { display: none !important; }" });
-  await page.locator("[inert]").evaluateAll((elements) => elements.forEach((element) => element.removeAttribute("inert")));
-  await page.locator(".timeline").scrollIntoViewIfNeeded();
-}
+const pages = { "the home page": "#experience-section", "its own page": "#/experience" };
 
 const role = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const developerDetail = (page: Page) => page.getByText("Contributed to setting up a new environment for onboarding new customers.");
@@ -20,7 +9,8 @@ const tutorDetail = (page: Page) => page.getByText("Covered assignments, debuggi
 
 for (const [place, hash] of Object.entries(pages)) {
   test(`roles on ${place}: the newest is open, and several can be open at once`, async ({ page }) => {
-    await openUncovered(page, hash);
+    await open(page, hash);
+    await expect(page.locator(".under-construction-overlay")).toHaveCount(0);
     await expect(role(page, "Full-Stack Developer")).toHaveAttribute("aria-expanded", "true");
     await expect(role(page, "Computer Science Tutor")).toHaveAttribute("aria-expanded", "false");
     await expect(developerDetail(page)).toBeVisible();
@@ -43,7 +33,7 @@ for (const [place, hash] of Object.entries(pages)) {
 }
 
 test("the keyboard opens and closes a role", async ({ page }) => {
-  await openUncovered(page, "#/experience");
+  await open(page, "#/experience");
   const tutor = role(page, "Computer Science Tutor");
   await tutor.focus();
   await page.keyboard.press("Enter");
@@ -57,7 +47,7 @@ const filled = (page: Page) =>
   page.locator(".timeline-fill").evaluate((fill) => fill.getBoundingClientRect().height / fill.parentElement!.offsetHeight);
 
 test("the timeline fills while scrolling", async ({ page }) => {
-  await openUncovered(page, "#/");
+  await open(page, "#/");
   const { top, height, screen } = await page.locator(".timeline").evaluate((timeline: HTMLElement) => ({
     top: timeline.getBoundingClientRect().top + scrollY, height: timeline.offsetHeight, screen: innerHeight,
   }));
@@ -86,4 +76,8 @@ test.describe("with reduced motion", () => {
 test("About and Experience agree about the last job", async ({ page }) => {
   await open(page, "#/about");
   await expect(page.getByText("Former: Full-Stack Developer @ Bridgify (academic internship)")).toBeVisible();
+  await expect(page.getByText("customer order search")).toBeVisible();
+  await open(page, "#/experience");
+  await expect(page.getByText("Bridgify, Academic Internship")).toBeVisible();
+  await expect(page.getByText("customer order search")).toBeVisible();
 });

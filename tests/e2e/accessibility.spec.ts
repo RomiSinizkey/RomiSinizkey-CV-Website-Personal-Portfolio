@@ -21,11 +21,13 @@ test("unfinished home page sections are announced by name, and their content sta
     "About Me",
     "Featured Projects",
     "Experience",
+    "Full-Stack Developer",
+    "Computer Science Tutor",
     "Technical Skills",
     "Education and Languages",
     "Contact",
   ]);
-  await expect(page.getByText("This section is under construction.")).toHaveCount(4);
+  await expect(page.getByText("This section is under construction.")).toHaveCount(3);
   // Only the four links in the hero, and the same four in Contact.
   await expect(reachable(page, "link")).toHaveCount(8);
 });
