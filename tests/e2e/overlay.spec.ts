@@ -1,4 +1,4 @@
-import { clickNavItem, expect, open, test } from "./helpers";
+import { clickNavItem, expect, expectAtSection, open, test } from "./helpers";
 
 const overlay = ".under-construction-overlay";
 
@@ -20,6 +20,18 @@ test("finished sections are not covered", async ({ page, isPhone }) => {
     await expect(page.locator(`#${name.toLowerCase()}-section`)).not.toHaveAttribute("inert");
   }
 });
+
+for (const [width, height] of [[768, 1024], [1280, 720], [2560, 1440]]) {
+  test(`finished sections are not covered on a screen of ${width} by ${height} pixels`, async ({ page, isPhone }) => {
+    test.skip(isPhone, "sets its own sizes");
+    await page.setViewportSize({ width, height });
+    for (const name of ["About", "Contact"]) {
+      await open(page, `#${name.toLowerCase()}-section`);
+      await expectAtSection(page, name);
+      await expect(page.locator(overlay)).toHaveCount(0);
+    }
+  });
+}
 
 test("the overlay appears before much of an unfinished section shows, in both directions", async ({ page }) => {
   await open(page, "#/");
