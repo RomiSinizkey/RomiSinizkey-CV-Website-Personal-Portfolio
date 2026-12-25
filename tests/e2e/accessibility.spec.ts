@@ -18,11 +18,11 @@ test("unfinished home page sections are announced by name, and their content sta
   await open(page, "#/");
   await expect(reachable(page, "heading")).toHaveText([
     "Romi Sinizkey",
+    "About Me",
     "Featured Projects",
     "Experience",
     "Technical Skills",
     "Education and Languages",
-    "About Me",
     "Contact",
   ]);
   await expect(page.getByText("This section is under construction.")).toHaveCount(4);
