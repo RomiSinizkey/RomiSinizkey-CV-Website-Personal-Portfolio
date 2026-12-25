@@ -3,8 +3,8 @@ import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 import "./LogoLoader.css";
 
-// The animation in LogoLoader.css takes about 0.95 s; then the page is revealed.
-const INTRO_MS = 1000;
+// The animation in LogoLoader.css takes about 2.4 s; then the page is revealed.
+const INTRO_MS = 2500;
 // Matches the CSS opacity transition of .logo-loader-overlay.
 const FADE_OUT_MS = 350;
 const INTRO_WORD = "PORTFOLIO";

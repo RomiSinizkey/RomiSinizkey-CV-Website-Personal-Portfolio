@@ -15,10 +15,10 @@ async function openWithStoppedClock(page: Page) {
   await expect(page.locator(content)).toBeHidden();
 }
 
-test("the intro lasts one second of the page's own clock", async ({ page }) => {
+test("the intro lasts two and a half seconds of the page's own clock", async ({ page }) => {
   await openWithStoppedClock(page);
-  await page.clock.runFor(900);
-  await page.clock.runFor(50); // gives React the time to draw what the first 900 ms changed
+  await page.clock.runFor(2400);
+  await page.clock.runFor(50); // gives React the time to draw what the first 2400 ms changed
   await expect(page.locator(intro)).not.toHaveClass(/ll-hidden/);
   await expect(page.locator(content)).toBeHidden();
 
@@ -29,7 +29,7 @@ test("the intro lasts one second of the page's own clock", async ({ page }) => {
   await expectHome(page);
 });
 
-test("the intro takes about one second", async ({ page, browserName }) => {
+test("the intro takes about two and a half seconds", async ({ page, browserName }) => {
   // WebKit has no limit in real time: without a graphics card it draws so slowly that the page can appear seconds late,
   // whatever the intro does. There, only the test above checks the length.
   test.skip(browserName === "webkit", "measures the drawing speed of the test machine");
@@ -51,8 +51,8 @@ test("the intro takes about one second", async ({ page, browserName }) => {
   await page.goto("./#/");
   await expect(page.locator(content)).toBeVisible();
   const duration = await page.waitForFunction(() => (window as unknown as { introMs?: number }).introMs);
-  expect(await duration.jsonValue()).toBeGreaterThan(800);
-  expect(await duration.jsonValue()).toBeLessThan(2000); // room for a slow test machine
+  expect(await duration.jsonValue()).toBeGreaterThan(2300);
+  expect(await duration.jsonValue()).toBeLessThan(3500); // room for a slow test machine
   await expect(page.locator(intro)).toHaveCount(0);
   await expectHome(page);
 });
@@ -94,5 +94,5 @@ test("the page appears even if the font never finishes loading", async ({ page }
   await page.route("**/*.woff2", () => {}); // never answered
   await page.goto("./#/about", { waitUntil: "commit" });
   await expect(page.locator(intro)).toBeVisible();
-  await expect(page.locator(content)).toBeVisible({ timeout: 3000 });
+  await expect(page.locator(content)).toBeVisible({ timeout: 4500 }); // the intro and the same 2 s of room as before
 });
