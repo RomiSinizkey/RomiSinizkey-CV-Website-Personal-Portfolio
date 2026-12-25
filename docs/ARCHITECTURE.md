@@ -460,6 +460,9 @@ The navbar, address, scrolling, highlighting and overlay then work without furth
 
 Delete `underConstruction: true` from the section in `src/data/navigation.ts`.
 
+When the last one is gone, reconsider `.section-finished` in `sections.css`. Its minimum height only keeps the overlay off
+finished sections, and leaves empty space below short ones.
+
 ### Add an assistant command
 
 In `src/components/assistant/aiIntents.ts`:

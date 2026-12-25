@@ -6,8 +6,9 @@
   padding: var(--section-space) 1.5rem;
 }
 
-/* Finished sections stand next to unfinished ones. If one were too short, its neighbors would fill enough of the screen
-   for the Under Construction overlay (HomePage) to cover it too. A vh also counts the space behind a phone's toolbars. */
+/* Temporary: reconsider once no section is under construction. Finished sections stand next to unfinished ones. If one
+   were too short, its neighbors would fill enough of the screen for the Under Construction overlay (HomePage) to cover it
+   too. A vh also counts the space behind a phone's toolbars. */
 .section-finished {
   min-height: 70vh;
 }
